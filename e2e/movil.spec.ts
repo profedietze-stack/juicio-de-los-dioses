@@ -391,3 +391,22 @@ test.describe('movimiento reducido', () => {
     expect(await infinitas(), 'dilema').toEqual([]);
   });
 });
+
+// Silenciado es silenciado: en el aula nadie quiere que el celular suene, y en datos moviles
+// tampoco se quiere bajar 6 MB de musica que no se va a escuchar.
+test.describe('audio silenciado', () => {
+  test('con el sonido apagado no se reproduce ni se descarga ningun audio', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => {
+      (window as unknown as { __play: number }).__play = 0;
+      const orig = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function (...a) { (window as unknown as { __play: number }).__play++; return orig.apply(this, a); };
+    });
+    const audios: string[] = [];
+    page.on('request', r => { if (/\.(mp3|ogg|wav|m4a)(\?|$)/i.test(r.url())) audios.push(r.url()); });
+    await empezarPartidaCorta(page);
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => (window as unknown as { __play: number }).__play), 'llamadas a play()').toBe(0);
+    expect(audios, 'archivos de audio pedidos').toEqual([]);
+  });
+});
