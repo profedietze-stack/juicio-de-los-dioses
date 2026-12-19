@@ -412,3 +412,36 @@ describe('Ateneo: que pensadores leyo el alumno en cada dilema', () => {
     expect(screen.getByTestId('leidos').textContent).toBe('kant|-');
   });
 });
+
+describe('aviso «Partida guardada»', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.restoreAllMocks());
+
+  function Jugar() {
+    const { state, dispatch, toast } = useGame();
+    return (
+      <>
+        <button onClick={() => dispatch({ type: 'BEGIN_GAME' })}>begin</button>
+        <button onClick={() => { dispatch({ type: 'CHOOSE', option: state.sessionEvents[0].options[0] }); dispatch({ type: 'ADVANCE_FROM_FEEDBACK' }); }}>elegir</button>
+        <div data-testid="toast">{toast.visible ? toast.text : ''}</div>
+      </>
+    );
+  }
+  function jugarUnaDecision() {
+    render(<GameProvider><Jugar /></GameProvider>);
+    fireEvent.click(screen.getByText('begin'));
+    fireEvent.click(screen.getByText('elegir'));
+  }
+
+  it('avisa que se guardo cuando el guardado quedo escrito', () => {
+    jugarUnaDecision();
+    expect(screen.getByTestId('toast').textContent).toBe('Partida guardada');
+    expect(hasSavedGame()).toBe(true);
+  });
+
+  it('no avisa que se guardo si el almacenamiento rechaza la escritura (modo privado o lleno)', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+    jugarUnaDecision();
+    expect(screen.getByTestId('toast').textContent).not.toBe('Partida guardada');
+  });
+});

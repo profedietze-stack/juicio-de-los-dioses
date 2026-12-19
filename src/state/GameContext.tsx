@@ -291,7 +291,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const st = latest.current;
     if (st.screen !== 'event' || st.current === 0 || !st.startTime) return;
-    autosave({
+    const guardado = autosave({
       current: st.current,
       tribunal: st.tribunal,
       hiddenPhilosophy: st.hiddenPhilosophy,
@@ -307,7 +307,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       ateneoConsultCounts: st.ateneoConsultCounts,
       ateneoLeidos: st.ateneoLeidos,
     });
-    showToast('Partida guardada', 2400);
+    if (guardado) showToast('Partida guardada', 2400);
   }, [screen, dilemaActual]);
 
   // On reaching the result screen: compute the ending, persist history +
