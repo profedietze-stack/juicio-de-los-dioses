@@ -18,9 +18,12 @@ export default defineConfig({
     command: 'npm run dev -- --port 5181 --strictPort',
     url: 'http://localhost:5181',
     reuseExistingServer: !process.env.CI,
-    timeout: 30000,
+    timeout: 90000,
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'chromium', testIgnore: /movil\.spec/, use: { ...devices['Desktop Chrome'] } },
+    // El celular es el soporte principal: seis tamanos, vertical y horizontal, con tacto. Cada describe fija su
+    // propio viewport; aca solo va el motor (Chromium) y el user agent de un Android.
+    { name: 'mobile', testMatch: /movil\.spec/, use: { ...devices['Pixel 5'] } },
   ],
 });

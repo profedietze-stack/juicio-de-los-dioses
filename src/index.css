@@ -942,6 +942,16 @@ body::before{
 
 /* Pantallas tactiles: blancos de toque de al menos 44 px en los controles chicos. */
 @media (pointer:coarse){
-  .hud-exit,.btn-sm,.fb-continue,.ateneo-open-btn,.ateneo-leer-mas,.tr-toggle,.saved-modal-close{min-height:44px;min-width:44px;}
+  .hud-exit,.btn,.btn-sm,.fb-continue,.ateneo-open-btn,.ateneo-leer-mas,.tr-toggle,.saved-modal-close,.tab-btn,.src-view-btn,.footer-icon-btn{min-height:44px;min-width:44px;}
+  .tab-btn{display:inline-flex;align-items:center;justify-content:center;}
+  /* La «i» del Tribunal se ve de 22 px, pero la zona que responde al toque llega a 46 px. */
   .tr-info{width:22px;height:22px;}
+  .tr-info::after{inset:-12px;}
+  /* Opciones: la fila de sonido, el deslizador y los selectores de color. */
+  .options-toggle-row{min-height:44px;}
+  .options-range{height:44px;}
+  .options-color{min-height:44px;}
+  /* El pie lleva cuatro controles de 44 px: con menos aire entran en una sola fila en 360 px y el juego gana alto. */
+  #footer{gap:.5rem;padding-left:.6rem;padding-right:.6rem;}
+  #footer .btn-sm{padding-left:.9rem;padding-right:.9rem;}
 }
