@@ -5,6 +5,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
+  // Cada test juega varias pantallas; con la maquina cargada (o el runner de CI) 30 s se quedaba corto.
+  timeout: 60_000,
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:5181',

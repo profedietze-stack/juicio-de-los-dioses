@@ -17,5 +17,5 @@ describe('EV_THEMES', () => {
     for (const t of EV_THEMES) {
       expect(() => t.fn(ctx, 1000, 250)).not.toThrow();
     }
-  }, 20000);
+  }, 60000); // dibuja de verdad en un canvas: con toda la suite en paralelo llego a 27 s
 });
