@@ -44,13 +44,13 @@ export function EventScreen() {
 
   // Con el Ateneo abierto el reloj espera: leerlo no puede costarle el dilema al alumno.
   useEffect(() => {
-    if (!state.strictJudge || state.feedback || !ev || showAteneo) return;
+    if (!state.strictJudge || state.feedback || !ev || showAteneo || state.salidaPendiente) return;
     // Con la app en segundo plano (otra pestaña, el celular bloqueado, otra aplicación) el reloj espera:
     // si siguiera, el alumno volvería para encontrarse con una opción elegida al azar y la Indiferencia sumada.
     const id = setInterval(() => setTimeLeft(t => (document.visibilityState === 'hidden' ? t : Math.max(0, t - 1))), 1000);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.strictJudge, state.current, state.feedback, showAteneo]);
+  }, [state.strictJudge, state.current, state.feedback, showAteneo, state.salidaPendiente]);
 
   // Auto-pick a random option once the countdown reaches zero.
   useEffect(() => {

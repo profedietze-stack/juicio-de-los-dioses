@@ -16,6 +16,7 @@ import { TooltipBox } from './components/ui/TooltipBox';
 import { MuteToggle } from './components/ui/MuteToggle';
 import { FullscreenToggle } from './components/ui/FullscreenToggle';
 import { OptionsModal } from './components/modals/OptionsModal';
+import { BackGuard } from './components/BackGuard';
 
 function CurrentScreen() {
   const { state } = useGame();
@@ -83,6 +84,7 @@ export default function App() {
             <FooterButtons onOpenOptions={() => setShowOptions(true)} />
           </div>
           <AutosaveToast />
+          <BackGuard />
           <TooltipBox />
           {showOptions && <OptionsModal onClose={() => setShowOptions(false)} />}
         </div>

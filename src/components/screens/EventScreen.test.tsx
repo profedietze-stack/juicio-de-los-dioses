@@ -177,6 +177,37 @@ describe('EventScreen strictJudge mode', () => {
     }
   });
 
+  it('con el cartel de «Atras» abierto el reloj espera', () => {
+    function ConCartel() {
+      const { state, dispatch } = useGame();
+      if (state.screen !== 'event') {
+        return (
+          <>
+            <button onClick={() => dispatch({ type: 'GO_TO_INTRO', length: 40, strictJudge: true })}>go</button>
+            <button onClick={() => dispatch({ type: 'BEGIN_GAME' })}>start</button>
+          </>
+        );
+      }
+      return (
+        <>
+          <button onClick={() => dispatch({ type: 'ABRIR_SALIDA' })}>abrir</button>
+          <button onClick={() => dispatch({ type: 'CERRAR_SALIDA' })}>cerrar</button>
+          <EventScreen />
+        </>
+      );
+    }
+    render(<GameProvider><ConCartel /></GameProvider>);
+    fireEvent.click(screen.getByText('go'));
+    fireEvent.click(screen.getByText('start'));
+    fireEvent.click(screen.getByText('abrir'));
+    act(() => { vi.advanceTimersByTime(60000); });
+    expect(document.getElementById('feedback-panel')).not.toBeInTheDocument();
+    expect(document.querySelector('.strict-timer')?.textContent).toContain('20s');
+    fireEvent.click(screen.getByText('cerrar'));
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(document.querySelector('.strict-timer')?.textContent).toContain('15s');
+  });
+
   it('does not show a countdown timer when strictJudge is off', () => {
     renderModesHarness({ strictJudge: false });
     expect(document.querySelector('.strict-timer')).not.toBeInTheDocument();
