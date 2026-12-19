@@ -16,3 +16,4 @@ secrets.json
 
 # Capturas y datos de la auditoria movil (locales)
 auditoria-capturas/
+dist-vercel

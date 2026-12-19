@@ -8,7 +8,8 @@ test('despues de dos visitas el juego abre sin conexion y se puede empezar una p
   const errores: string[] = [];
   page.on('pageerror', e => errores.push(e.message));
 
-  await page.goto('/juicio-de-los-dioses/');
+  // la ruta es relativa al baseURL de cada proyecto: /juicio-de-los-dioses/ (GitHub Pages) o / (Vercel)
+  await page.goto('./');
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   // Primera visita sin controlar: la segunda ya pasa por el service worker y guarda los assets.
   await page.reload();
