@@ -173,7 +173,7 @@ export function ResultScreen() {
       {lastAchievement && (
         <div className="result-achievement" id="r-ach">
           <div className="ach-label">🏆 Logro Desbloqueado</div>
-          <div id="r-ach-body" style={{ color: 'var(--text)', fontSize: '.85rem' }}>
+          <div id="r-ach-body" style={{ color: 'var(--text)', fontSize: '.9rem' }}>
             {lastAchievement.icon} <strong>{lastAchievement.name}</strong> — {lastAchievement.condition}
           </div>
         </div>

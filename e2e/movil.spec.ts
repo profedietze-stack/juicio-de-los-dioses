@@ -251,3 +251,143 @@ for (const t of TAMANOS) {
     });
   }
 }
+
+// ── Casos que no dependen del tamano de la lista ─────────────────────────────────────────────────
+
+async function empezarPartidaCorta(page: Page) {
+  await page.goto('/');
+  await page.locator('.splash-continue').tap();
+  await page.getByRole('button', { name: 'Partida Corta' }).tap();
+  await page.getByRole('button', { name: 'Comenzar el Juicio' }).tap();
+  await elegirAteneo(page);
+  await page.getByRole('button', { name: 'Comenzar el Juicio' }).tap();
+  await expect(page.locator('#screen-event')).toBeVisible();
+}
+
+test.describe('pantallas chicas y texto grande', () => {
+  // 320 px: iPhone SE de primera generacion y telefonos Android con «tamano de pantalla» grande.
+  // El 150 % es el tamano de texto del sistema (Accesibilidad) que usa mucha gente.
+  const casos = [
+    { nombre: '320x568 con texto normal', w: 320, h: 568, escala: '100%' },
+    { nombre: '360x640 con texto al 130 %', w: 360, h: 640, escala: '130%' },
+    { nombre: '360x640 con texto al 150 %', w: 360, h: 640, escala: '150%' },
+  ];
+  for (const c of casos) {
+    test(`${c.nombre}: el Tribunal y el resultado entran en la pantalla`, async ({ page }) => {
+      test.setTimeout(90_000);
+      await page.setViewportSize({ width: c.w, height: c.h });
+      await page.addInitScript(esc => {
+        const poner = () => { document.documentElement.style.setProperty('font-size', esc, 'important'); };
+        poner(); document.addEventListener('DOMContentLoaded', poner);
+      }, c.escala);
+      const fallos: string[] = [];
+      await empezarPartidaCorta(page);
+      await esperarQuieto(page);
+      // el Tribunal abierto es lo que se cortaba: la tercera balanza (Corazon / Razon) quedaba fuera
+      await revisarTribunal(page, 'dilema 1', fallos);
+      await page.evaluate(medirPantalla).then(p => p.filter(x => x.startsWith('#main') || x.startsWith('documento')).forEach(x => fallos.push(`[dilema 1] ${x}`)));
+      await casiTerminada(page);
+      await decidir(page, 0);
+      await expect(page.locator('#screen-result')).toBeVisible();
+      await esperarQuieto(page);
+      await revisarTribunal(page, 'resultado', fallos);
+      await page.evaluate(medirPantalla).then(p => p.filter(x => x.startsWith('#main') || x.startsWith('documento')).forEach(x => fallos.push(`[resultado] ${x}`)));
+      await page.getByRole('button', { name: 'Menú Principal' }).tap();
+      await page.getByRole('button', { name: 'Galería de Logros' }).tap();
+      await expect(page.locator('#screen-achievements')).toBeVisible();
+      await esperarQuieto(page);
+      await page.evaluate(medirPantalla).then(p => p.filter(x => x.startsWith('#main') || x.startsWith('documento')).forEach(x => fallos.push(`[logros] ${x}`)));
+      expect(fallos).toEqual([]);
+    });
+  }
+});
+
+// Cada tarjeta del Tribunal tiene que caer entera dentro de la ventana.
+async function revisarTribunal(page: Page, donde: string, fallos: string[]) {
+  const cajas = await page.evaluate(() => [...document.querySelectorAll('.tr-card')].map(e => {
+    const r = e.getBoundingClientRect();
+    return { t: (e.textContent || '').trim().slice(0, 12), izq: Math.round(r.left), der: Math.round(r.right), W: window.innerWidth };
+  }));
+  if (cajas.length === 0) fallos.push(`[${donde}] no hay Tribunal para medir`);
+  for (const c of cajas) if (c.izq < 0 || c.der > c.W) fallos.push(`[${donde}] tarjeta del Tribunal «${c.t}» fuera de la ventana: ${c.izq}..${c.der} de ${c.W}`);
+}
+
+// El notch y la barra de gestos: con viewport-fit=cover el contenido llega hasta el borde fisico.
+// Chromium puede simular las areas seguras (CDP), asi que se mide con las de un iPhone con notch.
+test.describe('areas seguras (notch y barra de gestos)', () => {
+  const casos = [
+    { nombre: 'vertical (iPhone con notch)', w: 390, h: 844, insets: { top: 47, bottom: 34, left: 0, right: 0 } },
+    { nombre: 'horizontal (notch a un costado)', w: 844, h: 390, insets: { top: 0, bottom: 21, left: 47, right: 47 } },
+  ];
+  for (const c of casos) {
+    test(`${c.nombre}: nada importante queda debajo del notch ni de los costados`, async ({ page }) => {
+      await page.setViewportSize({ width: c.w, height: c.h });
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: c.insets });
+      const fallos: string[] = [];
+      const medir = async (donde: string) => {
+        await esperarQuieto(page);
+        // desde el principio de la pantalla: lo que quedo arriba por haber desplazado no cuenta
+        await page.evaluate(() => { document.querySelectorAll('#app, #app *').forEach(e => { if (e.scrollTop) e.scrollTop = 0; }); });
+        const m = await page.evaluate(() => {
+          // se mira cada elemento que muestra algo propio (texto, boton, imagen): arriba, a la izquierda y a la derecha
+          const base = document.getElementById('app') ?? document.body;
+          const hojas = [...base.querySelectorAll('button, img, h1, h2, h3, p, span, div')].filter(e => {
+            const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
+            if (r.width < 2 || r.height < 2 || cs.visibility === 'hidden' || cs.display === 'none') return false;
+            if (e.closest('.menu-screen') && e.className === 'menu-screen') return false;
+            const propio = (e.tagName === 'IMG') || [...e.childNodes].some(n => n.nodeType === 3 && (n.textContent || '').trim().length > 1);
+            return propio || e.tagName === 'BUTTON';
+          });
+          const rs = hojas.map(e => e.getBoundingClientRect()).filter(r => r.top < innerHeight && r.bottom > 0);
+          return { izq: Math.round(Math.min(...rs.map(r => r.left))), der: Math.round(Math.max(...rs.map(r => r.right))), arriba: Math.round(Math.min(...rs.map(r => r.top))), W: innerWidth };
+        });
+        if (m.izq < c.insets.left - 0.5) fallos.push(`[${donde}] contenido a ${m.izq} px del borde izquierdo (area segura ${c.insets.left})`);
+        if (m.der > m.W - c.insets.right + 0.5) fallos.push(`[${donde}] contenido llega a ${m.der} de ${m.W} (area segura derecha ${c.insets.right})`);
+        if (m.arriba < c.insets.top - 0.5) fallos.push(`[${donde}] contenido a ${m.arriba} px del borde de arriba (area segura ${c.insets.top})`);
+      };
+      await page.goto('/');
+      await expect(page.locator('.splash-continue')).toBeVisible();
+      await medir('splash');
+      await page.locator('.splash-continue').tap();
+      await expect(page.locator('#screen-menu')).toBeVisible();
+      await medir('menu');
+      await page.getByRole('button', { name: 'Partida Corta' }).tap();
+      await page.getByRole('button', { name: 'Comenzar el Juicio' }).tap();
+      await elegirAteneo(page);
+      await medir('seleccion del Ateneo');
+      await page.getByRole('button', { name: 'Comenzar el Juicio' }).tap();
+      await expect(page.locator('#screen-event')).toBeVisible();
+      await medir('dilema 1');
+      // el pie: el boton mas bajo no puede pasar de la barra de gestos
+      const pie = await page.evaluate(() => { const bs = [...document.querySelectorAll('#footer button')].map(b => b.getBoundingClientRect().bottom); return { abajo: Math.round(Math.max(...bs)), H: innerHeight }; });
+      if (pie.abajo > pie.H - c.insets.bottom + 0.5) fallos.push(`[pie] los botones llegan a ${pie.abajo} de ${pie.H} (barra de gestos ${c.insets.bottom})`);
+      expect(fallos).toEqual([]);
+    });
+  }
+});
+
+// prefers-reduced-motion: quien lo activa no quiere pulsos ni destellos infinitos.
+test.describe('movimiento reducido', () => {
+  test('ninguna animacion infinita corre con prefers-reduced-motion', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const infinitas = () => page.evaluate(() => document.getAnimations()
+      .filter(a => a.playState === 'running' && a.effect?.getComputedTiming().iterations === Infinity)
+      .map(a => `${(a.effect as KeyframeEffect).target?.className || (a.effect as KeyframeEffect).target?.tagName}:${(a as CSSAnimation).animationName}`));
+    await page.goto('/');
+    await expect(page.locator('.splash-continue')).toBeVisible();
+    expect(await infinitas(), 'splash').toEqual([]);
+    await page.locator('.splash-continue').tap();
+    await expect(page.locator('#screen-menu')).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(await infinitas(), 'menu').toEqual([]);
+    await page.getByRole('button', { name: 'Partida Corta' }).tap();
+    await page.getByRole('button', { name: 'Comenzar el Juicio' }).tap();
+    await elegirAteneo(page);
+    await page.getByRole('button', { name: 'Comenzar el Juicio' }).tap();
+    await expect(page.locator('#screen-event')).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await infinitas(), 'dilema').toEqual([]);
+  });
+});
