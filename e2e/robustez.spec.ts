@@ -88,7 +88,7 @@ test.describe('celular (375x812)', () => {
     await page.locator('.ateneo-open-btn').click();
     await expect(page.locator('#ateneo-modal')).toBeVisible();
     await modalDentroDeLaVentana(page);
-    await page.getByText('Cerrar').click();
+    await page.getByRole('button', { name: 'Cerrar' }).click();
     await expect(page.locator('#ateneo-modal')).toHaveCount(0);
     expect(errores).toEqual([]);
   });
