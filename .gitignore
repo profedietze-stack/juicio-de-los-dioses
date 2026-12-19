@@ -13,3 +13,6 @@ test-results
 *.key
 *.p12
 secrets.json
+
+# Capturas y datos de la auditoria movil (locales)
+auditoria-capturas/

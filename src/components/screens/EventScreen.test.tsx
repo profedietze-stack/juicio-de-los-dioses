@@ -160,6 +160,23 @@ describe('EventScreen strictJudge mode', () => {
     expect(document.getElementById('feedback-panel')).toBeInTheDocument();
   });
 
+  it('con la app en segundo plano el reloj no corre: al volver, el alumno conserva su tiempo', () => {
+    renderModesHarness({ strictJudge: true });
+    const visibilidad = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    try {
+      act(() => { vi.advanceTimersByTime(60000); }); // un minuto fuera: el triple del limite
+      expect(document.getElementById('feedback-panel')).not.toBeInTheDocument();
+      expect(document.querySelector('.strict-timer')?.textContent).toContain('20s');
+      visibilidad.mockReturnValue('visible');
+      act(() => { vi.advanceTimersByTime(5000); });
+      expect(document.querySelector('.strict-timer')?.textContent).toContain('15s');
+      act(() => { vi.advanceTimersByTime(16000); });
+      expect(document.getElementById('feedback-panel')).toBeInTheDocument();
+    } finally {
+      visibilidad.mockRestore();
+    }
+  });
+
   it('does not show a countdown timer when strictJudge is off', () => {
     renderModesHarness({ strictJudge: false });
     expect(document.querySelector('.strict-timer')).not.toBeInTheDocument();
