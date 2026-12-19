@@ -1,4 +1,4 @@
-const CACHE_NAME = 'juicio-de-los-dioses-v4';
+const CACHE_NAME = 'juicio-de-los-dioses-v5';
 // Derived from the SW's own scope rather than hardcoded as root-relative
 // paths, so this still resolves correctly when the app is served from a
 // subpath (e.g. GitHub Pages project sites at /repo-name/).
