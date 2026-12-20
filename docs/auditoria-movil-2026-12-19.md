@@ -61,17 +61,26 @@ Gravedad: **A** = impide jugar o rompe el contenido · **M** = se nota y molesta
 - Banner de cada dilema (canvas → dataURL): 22 ms en 1×, 92 ms en 6×.
 - Con el sonido encendido el comportamiento es el mismo; **la música no se pausa con la app en segundo plano** (por lectura del código, sin oírlo en un dispositivo; ver propuestas) y la primera pista pesa 6,2 MB.
 
-## Propuestas que esperan tu decisión (no se tocaron)
+## Decididas y hechas después del primer informe
 
-1. **Botón «Atrás» de Android.** A mitad de partida sale del sitio (no hay `pushState`/`popstate`); se pierde sólo lo no guardado, pero el alumno va a tocarlo por reflejo. Propuesta: interceptarlo para abrir el confirmar «¿Salir al menú?».
-2. **Pantalla acostada.** El HUD + el Tribunal + el pie de dos filas ocupan casi toda la primera pantalla en 640×360: el dilema ni se ve sin desplazar. Es rediseño de pantalla (¿Tribunal colapsado por defecto en horizontal?). Describilo/decidilo vos.
-3. **Etiquetas chicas** (HUD, chips, rótulos de 7,7–11 px). Sólo se subió el texto de lectura; un piso de ~11–12 px para etiquetas cambia la densidad visual.
-4. **Los términos del glosario dentro de la opción** (`.tip`): tocar el centro de la tarjeta abre la definición *y no elige* la opción. Es a propósito, pero es una trampa para un dedo grande. Alternativas: zona de elección separada o que el término sólo se abra con toque largo.
-5. **Música en segundo plano**: pausarla con `visibilitychange` (hoy sigue sonando en una pestaña oculta) y no precargar los 6,2 MB de la pista del menú en datos móviles.
-6. **Iconos PNG.** El manifest y el `apple-touch-icon` son sólo `favicon.svg`: iOS ignora el SVG (ícono genérico en «Agregar a inicio»). Haría falta PNG 180/192/512 + maskable. Además `og:image` está escrito a mano como `/juicio-de-los-dioses/backgrounds/…`, que **da 404 en Vercel** y no es una URL absoluta.
-7. **Aviso cuando NO se pudo guardar.** Ahora, si falla la escritura, simplemente no aparece «Partida guardada» (ya hay un aviso al abrir el juego si el almacenamiento no está disponible). ¿Querés además un aviso explícito en cada fallo? Es un texto tuyo.
-8. **Dos pestañas abiertas**: gana la última en escribir y el progreso puede retroceder. Baja prioridad en el aula (un alumno, un dispositivo).
-9. **`:hover` fuera de `@media (hover:hover)`**: en Chromium con tacto no queda pegado; en iOS real puede quedar el hover después del toque. No lo pude comprobar (ver abajo); propongo envolverlo.
+| Pedido | Qué se hizo | Commit |
+|---|---|---|
+| Botón «Atrás» de Android | Durante un dilema abre un cartel con «Salir de la partida», «Salir del juego» y «Seguir jugando»; otro Atrás lo cierra y el reloj del Juez Estricto espera. | 9958dff, b7de227 |
+| Pantalla acostada (opciones A+B) | HUD en una fila con símbolos (110 px → ≤ 64) y el pie en una columna a la derecha. | 4a8806a |
+| Glosario dentro de una opción (opción 1) | Un toque elige la opción; mantener apretado (450 ms) abre la definición. En enunciado y cita sigue con un toque. | 7ea39cc |
+| Íconos PNG | 192, 512, maskable y apple-touch 180; `og:image` absoluta por destino; service worker v5. | 80cc8ab |
+
+Al agregar el botón Atrás metí un error que la corrida completa de e2e detectó (recargar a mitad de partida volvía a cargar la página al llegar al menú); quedó arreglado con su test (b7de227). Última corrida: 47 e2e en verde y 348 tests de vitest.
+
+## Propuestas que siguen esperando tu decisión
+
+1. **Etiquetas chicas** (HUD, chips, rótulos de 7,7–11 px). Sólo se subió el texto de lectura; un piso de ~11–12 px cambia la densidad visual.
+2. **Aviso de que existe «mantener apretado»**: hoy nada se lo dice al alumno. Podría ser una línea en la Guía o bajo las opciones la primera vez.
+3. **Música en segundo plano**: pausarla con `visibilitychange` (por lectura del código, hoy sigue en una pestaña oculta) y no precargar los 6,2 MB de la pista del menú en datos móviles.
+4. **Aviso cuando NO se pudo guardar**: hoy simplemente no aparece «Partida guardada».
+5. **Dos pestañas abiertas**: gana la última en escribir y el progreso puede retroceder.
+6. **`:hover` fuera de `@media (hover:hover)`**: en iOS real puede quedar pegado; no comprobado.
+7. **Textos del cartel de «Atrás»** (los escribí yo): «¿Querés salir?», «Tu partida queda guardada en el último dilema que empezaste.», «Todavía no hay nada guardado: si salís ahora, empezás de nuevo.», «Un toque más».
 
 ## No se pudo verificar
 
@@ -82,7 +91,7 @@ Gravedad: **A** = impide jugar o rompe el contenido · **M** = se nota y molesta
 - **Service worker en iOS** y su política de borrado de caché tras días sin uso; el Browser pane de Claude ni siquiera registra service workers, por eso se usó Chromium de Playwright.
 - Audio real en segundo plano / bloqueo de pantalla / política de autoplay de iOS: sólo se verificó que, silenciado, no se pide ni se reproduce nada.
 - CPU y red estranguladas son una **aproximación en Chromium**, no un Android de gama baja real; el escritorio donde corrí tiene la máquina bastante cargada por otras sesiones, así que los tiempos absolutos son pesimistas.
-- Sticky hover en iOS (ver propuesta 9), botón Atrás del sistema en un Android real (propuesta 1) y el comportamiento de los toques reales (aquí son clics sintetizados con `hasTouch`).
+- Sticky hover en iOS, el botón Atrás y el «mantener apretado» en un Android real y el comportamiento de los toques reales (aquí son clics sintetizados con `hasTouch`).
 - Las pruebas 130 % / 150 % del texto: las de 360×640 **pasan también con el CSS viejo**; el caso que sí falla con el CSS viejo es 320×568. Se dejan como guardia de regresión, no como prueba del arreglo.
 
 ## Qué quedó en el repo
