@@ -16,6 +16,7 @@ import { TooltipBox } from './components/ui/TooltipBox';
 import { MuteToggle } from './components/ui/MuteToggle';
 import { FullscreenToggle } from './components/ui/FullscreenToggle';
 import { OptionsModal } from './components/modals/OptionsModal';
+import { BackGuard } from './components/BackGuard';
 
 function CurrentScreen() {
   const { state } = useGame();
@@ -47,8 +48,8 @@ function FooterButtons({ onOpenOptions }: { onOpenOptions: () => void }) {
   const { dispatch } = useGame();
   return (
     <>
-      <button className="btn btn-ghost btn-sm" onClick={() => dispatch({ type: 'GO_TO_SCREEN', screen: 'menu' })}>☰ Menú</button>
-      <button className="btn btn-ghost btn-sm" onClick={onOpenOptions}>⚙ Opciones</button>
+      <button className="btn btn-ghost btn-sm" aria-label="☰ Menú" onClick={() => dispatch({ type: 'GO_TO_SCREEN', screen: 'menu' })}>☰<span className="pie-texto"> Menú</span></button>
+      <button className="btn btn-ghost btn-sm" aria-label="⚙ Opciones" onClick={onOpenOptions}>⚙<span className="pie-texto"> Opciones</span></button>
       <MuteToggle />
       <FullscreenToggle />
     </>
@@ -83,6 +84,7 @@ export default function App() {
             <FooterButtons onOpenOptions={() => setShowOptions(true)} />
           </div>
           <AutosaveToast />
+          <BackGuard />
           <TooltipBox />
           {showOptions && <OptionsModal onClose={() => setShowOptions(false)} />}
         </div>

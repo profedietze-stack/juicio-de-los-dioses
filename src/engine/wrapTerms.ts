@@ -7,7 +7,9 @@ const TAG_RE = /<(?:[^"'<>]|"[^"]*"|'[^']*')*>/g;
 // tooltipController.ts) shows on hover/click. Ported verbatim from the
 // original two-pass placeholder algorithm: tags are passed through
 // untouched, term matching only happens in text nodes.
-export function wrapTerms(text: string): string {
+// `sinEventos`: dentro de una opcion el toque elige la tarjeta, asi que el termino no trae manejadores propios
+// y la definicion la abre useToqueLargo (mantener apretado, o pasar el raton).
+export function wrapTerms(text: string, sinEventos = false): string {
   const terms = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length);
 
   const parts: { type: 'text' | 'tag'; val: string }[] = [];
@@ -39,8 +41,13 @@ export function wrapTerms(text: string): string {
         used.add(term);
         const def = GLOSSARY[term].replace(/"/g, '&quot;');
         const key = `\x00${pIdx++}\x00`;
+        const abrir = `<span class="tip" tabindex="0" data-term="${term}" data-def="${def}"`;
+        if (sinEventos) {
+          placeholders[key] = `${abrir}>${match}</span>`;
+          return key;
+        }
         placeholders[key] =
-          `<span class="tip" tabindex="0" data-term="${term}" data-def="${def}"` +
+          abrir +
           ` onmouseenter="this.classList.add('tip-open');window._showTip&&window._showTip(this,this.dataset.term,this.dataset.def)"` +
           ` onmouseleave="window._hideTip&&window._hideTip()"` +
           ` onclick="event.stopPropagation();window._showTip&&window._showTip(this,this.dataset.term,this.dataset.def)">${match}</span>`;

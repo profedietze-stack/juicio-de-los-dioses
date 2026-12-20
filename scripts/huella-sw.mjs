@@ -19,7 +19,11 @@ export function huella(raiz) {
   for (const f of [...fijos].sort()) {
     const ruta = join(raiz, 'public', f);
     h.update(f);
-    if (existsSync(ruta)) h.update(readFileSync(ruta));
+    if (!existsSync(ruta)) continue;
+    // En los de texto se ignora el fin de linea: Windows los tiene con CRLF y el CI (Linux) con LF, y el sello
+    // hecho en una maquina no coincidia en la otra. Los binarios van tal cual.
+    const contenido = readFileSync(ruta);
+    h.update(/\.(json|svg|js|css|html|txt)$/.test(f) ? contenido.toString('utf8').replace(/\r\n/g, '\n') : contenido);
   }
   return h.digest('hex');
 }

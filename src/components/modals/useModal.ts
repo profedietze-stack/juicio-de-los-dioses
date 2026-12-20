@@ -13,7 +13,9 @@ export function useModal<T extends HTMLElement>(onClose: () => void) {
     const anterior = document.activeElement as HTMLElement | null;
     const raiz = ref.current;
     const foco = () => (raiz ? Array.from(raiz.querySelectorAll<HTMLElement>(FOCUSABLE)) : []);
-    foco()[0]?.focus();
+    // preventScroll: sin esto el navegador desplaza el panel hasta el primer foco (el boton «Cerrar», abajo
+    // de todo) y en un celular el modal se abre ya corrido, con el titulo y la primera voz cortados.
+    foco()[0]?.focus({ preventScroll: true });
 
     const alTeclear = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.stopPropagation(); cerrar.current(); return; }

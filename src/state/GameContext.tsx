@@ -27,6 +27,8 @@ export type Action =
   | { type: 'ADVANCE_FROM_FEEDBACK' }
   | { type: 'TICK_TIMER' }
   | { type: 'EXIT_TO_MENU' }
+  | { type: 'ABRIR_SALIDA' }
+  | { type: 'CERRAR_SALIDA' }
   | { type: 'SET_UNLOCKED'; unlocked: string[] };
 
 // Dejar que se acabe el reloj es mirar para otro lado: alimenta la Indiferencia.
@@ -54,6 +56,7 @@ const initialState: GameState = {
   ateneoConsultCounts: [],
   ateneoLeidosCurrent: [],
   ateneoLeidos: [],
+  salidaPendiente: false,
 };
 
 // Tiempo que el alumno tuvo el dilema delante: descuenta el que pasó con la pestaña
@@ -225,7 +228,13 @@ function reducer(state: GameState, action: Action): GameState {
       return { ...state, timerSeconds: state.startTime ? Math.floor((Date.now() - state.startTime) / 1000) : 0 };
 
     case 'EXIT_TO_MENU':
-      return { ...state, screen: 'menu' };
+      return { ...state, screen: 'menu', salidaPendiente: false };
+
+    case 'ABRIR_SALIDA':
+      return state.screen === 'event' ? { ...state, salidaPendiente: true } : state;
+
+    case 'CERRAR_SALIDA':
+      return { ...state, salidaPendiente: false };
 
     case 'SET_UNLOCKED':
       return { ...state, unlocked: action.unlocked };
@@ -291,7 +300,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const st = latest.current;
     if (st.screen !== 'event' || st.current === 0 || !st.startTime) return;
-    autosave({
+    const guardado = autosave({
       current: st.current,
       tribunal: st.tribunal,
       hiddenPhilosophy: st.hiddenPhilosophy,
@@ -307,7 +316,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       ateneoConsultCounts: st.ateneoConsultCounts,
       ateneoLeidos: st.ateneoLeidos,
     });
-    showToast('Partida guardada', 2400);
+    if (guardado) showToast('Partida guardada', 2400);
   }, [screen, dilemaActual]);
 
   // On reaching the result screen: compute the ending, persist history +

@@ -1,7 +1,7 @@
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{
   --gold:#d4af37;--gold-dim:#a08828;--gold-glow:rgba(212,175,55,.35);
-  --bg:#07070f;--surface:rgba(18,18,35,.92);--text:#e8dcc4;--muted:#7a6a4a;
+  --bg:#07070f;--surface:rgba(18,18,35,.92);--text:#e8dcc4;--muted:#8f7f5c;
   --util:#3a6ea8;--util-bg:rgba(58,110,168,.18);--util-glow:rgba(58,110,168,.3);
   --deon:#b03232;--deon-bg:rgba(176,50,50,.18);--deon-glow:rgba(176,50,50,.3);
   --nihi:#666677;--nihi-bg:rgba(102,102,119,.15);--nihi-glow:rgba(102,102,119,.2);
@@ -34,7 +34,8 @@ body::before{
     radial-gradient(ellipse at 50% 100%,rgba(212,175,55,.05) 0%,transparent 60%),
     radial-gradient(ellipse at 50% 0%,rgba(140,70,200,.03) 0%,transparent 60%);
 }
-#app{position:relative;z-index:1;width:100%;height:100%;display:flex;flex-direction:column;}
+/* viewport-fit=cover: el contenido llega al borde fisico, asi que se deja libre el notch y los costados (el pie ya suma el de abajo) */
+#app{position:relative;z-index:1;width:100%;height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);}
 
 /* MAIN */
 #main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:var(--gold-dim) transparent;-webkit-overflow-scrolling:touch;}
@@ -53,7 +54,8 @@ body::before{
 
 /* MENU */
 .menu-screen{
-  flex:1;justify-content:center;align-items:center;text-align:center;padding:2.5rem 2rem;
+  /* flex-shrink:0: si el contenido es mas alto que la ventana (celular acostado) la pantalla crece y #main desplaza; encogida, con overflow:hidden, cortaba el emblema y los botones sin forma de llegar */
+  flex:1 0 auto;justify-content:center;align-items:center;text-align:center;padding:2.5rem 2rem;
   position:relative;overflow:hidden;
 }
 .menu-screen::before{
@@ -84,7 +86,7 @@ body::before{
 .btn-group{display:flex;flex-direction:column;gap:.8rem;align-items:center;margin-bottom:1.8rem;}
 
 @media (max-width:520px),(max-height:700px){
-  .menu-screen{padding:calc(1.2rem + env(safe-area-inset-top)) 1.2rem calc(2.4rem + env(safe-area-inset-bottom));}
+  .menu-screen{padding:1.2rem 1.2rem 2.4rem;}
   .menu-emblem{font-size:3rem;margin-bottom:.6rem;}
   .menu-title{font-size:clamp(1.5rem,7vw,2.2rem);margin-bottom:.3rem;}
   .menu-tagline{font-size:.7rem;margin-bottom:1.1rem;line-height:1.5;}
@@ -97,7 +99,7 @@ body::before{
 .screen.splash-screen{
   position:relative;
   min-height:100%;min-height:100dvh;justify-content:center;align-items:center;text-align:center;
-  padding:calc(2.5rem + env(safe-area-inset-top)) 2rem calc(2.5rem + env(safe-area-inset-bottom));
+  padding:calc(2.5rem + env(safe-area-inset-top)) calc(2rem + env(safe-area-inset-right)) calc(2.5rem + env(safe-area-inset-bottom)) calc(2rem + env(safe-area-inset-left));
   background:
     linear-gradient(to bottom,rgba(7,7,15,.75),rgba(7,7,15,.88) 65%,#07070f 100%),
     url('/backgrounds/splash-christ-redeemer.jpg');
@@ -200,8 +202,8 @@ body::before{
 .hud-titulo{margin-left:auto;font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:2px;color:var(--gold);text-transform:uppercase;}
 
 /* Tribunal: tres balanzas y La Sombra */
-.tr-court{max-width:900px;margin:.7rem auto .4rem;padding:0 1.2rem;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
-.tr-card{border:1px solid rgba(212,175,55,.28);background:rgba(18,18,35,.7);padding:6px 6px 8px;text-align:center;}
+.tr-court{max-width:900px;margin:.7rem auto .4rem;padding:0 1.2rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.tr-card{min-width:0;border:1px solid rgba(212,175,55,.28);background:rgba(18,18,35,.7);padding:6px 6px 8px;text-align:center;}
 .tr-card svg{width:100%;height:auto;display:block;overflow:visible;}
 .tr-card svg line{stroke:var(--gold-dim);stroke-width:1;}
 .tr-card svg .tr-poste{stroke-width:3;}
@@ -211,8 +213,8 @@ body::before{
 .tr-pan{transition:transform .8s cubic-bezier(.34,1.4,.64,1);}
 .pan-hi{fill:var(--gold);stroke:var(--gold);}
 .pan-lo{fill:#6e5f2a;stroke:var(--gold);}
-.tr-pans{display:flex;justify-content:space-between;gap:4px;font-family:'Cinzel',serif;}
-.tr-pl{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.62rem;letter-spacing:1px;}
+.tr-pans{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-family:'Cinzel',serif;}
+.tr-pl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.62rem;letter-spacing:1px;}
 .tr-pl b{font-weight:700;}
 .tr-pl.hi b{color:var(--gold);}
 .tr-pl.lo b{color:var(--muted);}
@@ -270,7 +272,7 @@ body::before{
 .ateneo-open-btn.leido{animation:none;background:transparent;border-color:rgba(212,175,55,.25);color:var(--muted);}
 .ateneo-invitado{max-width:560px;margin:0 auto .8rem;padding:.55rem .9rem;font-size:.82rem;line-height:1.5;color:var(--text);border-left:3px solid var(--gold);background:rgba(212,175,55,.06);}
 .ateneo-invitado b{color:var(--gold);}
-.afin-resumen{font-size:.86rem;line-height:1.6;margin:0 0 .9rem;color:var(--text);}
+.afin-resumen{font-size:.9rem;line-height:1.6;margin:0 0 .9rem;color:var(--text);}
 .afin-resumen b{color:var(--gold);}
 .fb-ateneo{display:flex;flex-direction:column;gap:.25rem;font-size:.82rem;line-height:1.5;}
 .fb-ateneo span{color:var(--muted);}
@@ -381,15 +383,15 @@ body::before{
 .philo-bar-fill.chip{background:var(--gold);}
 
 /* ENGAGEMENT (índice de compromiso reflexivo) */
-.engagement-disclaimer{max-width:700px;width:100%;border:1px solid rgba(212,175,55,.28);background:rgba(212,175,55,.06);padding:.9rem 1.2rem;text-align:left;font-size:.78rem;line-height:1.6;color:var(--text);}
+.engagement-disclaimer{max-width:700px;width:100%;border:1px solid rgba(212,175,55,.28);background:rgba(212,175,55,.06);padding:.9rem 1.2rem;text-align:left;font-size:.875rem;line-height:1.6;color:var(--text);}
 .engagement-disclaimer strong{color:var(--gold);}
 .engagement-grupo{margin-bottom:1rem;}
 .engagement-grupo-titulo{font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:.4rem;}
-.engagement-grupo ul{margin:0;padding-left:1.1rem;font-size:.84rem;line-height:1.6;color:var(--text);}
+.engagement-grupo ul{margin:0;padding-left:1.1rem;font-size:.875rem;line-height:1.6;color:var(--text);}
 .engagement-deliberated{display:flex;flex-direction:column;gap:.7rem;margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(212,175,55,.18);}
 .engagement-deliberated-title{font-family:'Cinzel',serif;font-size:.66rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem;}
 .engagement-deliberated-item{border-left:2px solid rgba(212,175,55,.4);padding-left:.8rem;}
-.engagement-deliberated-item-title{font-size:.82rem;color:var(--text);margin-bottom:.15rem;}
+.engagement-deliberated-item-title{font-size:.875rem;color:var(--text);margin-bottom:.15rem;}
 .engagement-deliberated-item-meta{font-size:.68rem;color:var(--muted);display:flex;gap:.6rem;flex-wrap:wrap;}
 .chip{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:1.5px;text-transform:uppercase;padding:.18rem .45rem;border:1px solid;}
 .chip.util{color:var(--util);border-color:var(--util);}
@@ -411,8 +413,8 @@ body::before{
 .triad-card-head{display:flex;align-items:center;gap:.7rem;margin-bottom:.65rem;flex-wrap:wrap;}
 .triad-rank{font-family:'Cinzel',serif;font-size:.55rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;white-space:nowrap;}
 .triad-pct{font-family:'Cinzel',serif;font-size:1.2rem;font-weight:700;margin-left:auto;}
-.triad-body{font-size:.85rem;line-height:1.8;color:var(--text);}
-.triad-authors{margin-top:.6rem;padding-top:.6rem;border-top:1px solid rgba(255,255,255,.06);font-size:.76rem;color:var(--muted);line-height:1.65;}
+.triad-body{font-size:.9rem;line-height:1.8;color:var(--text);}
+.triad-authors{margin-top:.6rem;padding-top:.6rem;border-top:1px solid rgba(255,255,255,.06);font-size:.875rem;color:var(--muted);line-height:1.65;}
 .triad-authors strong{color:var(--text);font-weight:600;}
 
 /* SYNTHESIS */
@@ -542,7 +544,7 @@ body::before{
 .fb-section-label{font-family:'Cinzel',serif;font-size:.58rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:.35rem;}
 .fb-argument{font-size:.9rem;line-height:1.8;color:var(--text);}
 .fb-founders{font-family:'Cinzel',serif;font-size:.62rem;color:var(--muted);letter-spacing:.5px;margin-top:.15rem;}
-.fb-tension{font-size:.82rem;line-height:1.7;color:var(--muted);font-style:italic;border-left:2px solid rgba(255,255,255,.12);padding-left:.8rem;}
+.fb-tension{font-size:.875rem;line-height:1.7;color:var(--muted);font-style:italic;border-left:2px solid rgba(255,255,255,.12);padding-left:.8rem;}
 .fb-impact{display:flex;align-items:center;gap:.5rem;font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:1px;}
 .fb-impact-val{font-size:1.05rem;font-weight:700;}
 .fb-impact-pos{color:rgba(39,174,96,.9);}
@@ -641,7 +643,7 @@ body::before{
 .history-heading{font-family:'Cinzel',serif;font-size:.78rem;color:var(--gold);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:.85rem;display:flex;align-items:center;gap:.8rem;}
 .history-heading::after{content:'';flex:1;height:1px;background:linear-gradient(to right,rgba(212,175,55,.3),transparent);}
 .history-list{display:flex;flex-direction:column;gap:.55rem;}
-.history-card{border:1px solid rgba(212,175,55,.18);background:rgba(12,12,28,.7);padding:.85rem 1.1rem;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:.8rem 1.2rem;}
+.history-card{border:1px solid rgba(212,175,55,.18);background:rgba(12,12,28,.7);padding:.85rem 1.1rem;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:.8rem 1.2rem;}
 .history-num{font-family:'Cinzel',serif;font-size:.6rem;color:var(--muted);letter-spacing:1px;white-space:nowrap;}
 .history-title{font-family:'Cinzel',serif;font-size:.78rem;color:var(--gold);letter-spacing:.5px;}
 .history-philo{font-size:.7rem;color:var(--muted);}
@@ -818,7 +820,7 @@ body::before{
   margin-bottom:.35rem;
 }
 #tip-def{
-  font-size:.8rem;
+  font-size:.875rem;
   line-height:1.6;
   color:var(--text);
 }
@@ -942,6 +944,42 @@ body::before{
 
 /* Pantallas tactiles: blancos de toque de al menos 44 px en los controles chicos. */
 @media (pointer:coarse){
-  .hud-exit,.btn-sm,.fb-continue,.ateneo-open-btn,.ateneo-leer-mas,.tr-toggle,.saved-modal-close{min-height:44px;min-width:44px;}
+  .hud-exit,.btn,.btn-sm,.fb-continue,.ateneo-open-btn,.ateneo-leer-mas,.tr-toggle,.saved-modal-close,.tab-btn,.src-view-btn,.footer-icon-btn{min-height:44px;min-width:44px;}
+  .tab-btn{display:inline-flex;align-items:center;justify-content:center;}
+  /* La «i» del Tribunal se ve de 22 px, pero la zona que responde al toque llega a 46 px. */
   .tr-info{width:22px;height:22px;}
+  .tr-info::after{inset:-12px;}
+  /* Opciones: la fila de sonido, el deslizador y los selectores de color. */
+  .options-toggle-row{min-height:44px;}
+  .options-range{height:44px;}
+  .options-color{min-height:44px;}
+  /* El pie lleva cuatro controles de 44 px: con menos aire entran en una sola fila en 360 px y el juego gana alto. */
+  #footer{gap:.5rem;padding-left:.6rem;padding-right:.6rem;}
+  #footer .btn-sm{padding-left:.9rem;padding-right:.9rem;}
 }
+
+/* El splash no esta dentro de #app: su credito deja libre el notch por su cuenta */
+.splash-screen .menu-artwork-credit{left:calc(1rem + env(safe-area-inset-left));}
+
+/* Quien pide menos movimiento no quiere pulsos ni destellos que no terminan nunca */
+@media (prefers-reduced-motion:reduce){
+  .menu-emblem,.splash-emblem,.splash-loading{animation:none;}
+}
+
+/* Celular acostado: falta alto y sobra ancho. HUD en una fila con simbolos y el pie pasa a una columna a la derecha.
+   Va al final: pisa los margenes que el bloque tactil le pone al pie. */
+@media (orientation:landscape) and (max-height:520px){
+  .hud-largo,.hud-titulo,.pie-texto,.tr-toggle-largo{display:none;}
+  .tr-toggle-corto{display:inline;}
+  .hud-top-sticky{padding:.3rem .6rem;margin-bottom:.3rem;}
+  .hud-stack{flex-direction:row;align-items:center;gap:.6rem;}
+  .hud-fila{flex:0 0 auto;width:auto;margin:0;gap:.5rem;}
+  .tr-compact{flex:1 1 0;min-width:0;width:auto;margin:0;gap:.6rem;}
+  #app{flex-direction:row;padding-bottom:env(safe-area-inset-bottom);}
+  #main{min-width:0;}
+  #footer{flex-direction:column;flex-wrap:nowrap;justify-content:space-evenly;gap:.3rem;padding:.3rem .35rem;border-top:0;border-left:1px solid rgba(212,175,55,.18);}
+  #footer .btn-sm{width:44px;padding:0;letter-spacing:0;font-size:1.1rem;}
+}
+
+/* En las opciones mantener apretado abre la definicion: sin esto el celular selecciona el texto o abre su menu. */
+.option-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}

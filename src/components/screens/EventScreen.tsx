@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../state/useGame';
 import { wrapTerms } from '../../engine/wrapTerms';
+import { useToqueLargo } from '../ui/useToqueLargo';
 import { getEventImg, getEventThemeLabel } from '../../engine/canvasRenderer';
 import { HudTribunal } from '../ui/HudTribunal';
 import { ChipsEfectos } from '../ui/ChipsEfectos';
@@ -22,6 +23,7 @@ export function EventScreen() {
   const [timeLeft, setTimeLeft] = useState(STRICT_JUDGE_SECONDS);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [showAteneo, setShowAteneo] = useState(false);
+  const { manejadores: toqueLargo, fueToqueLargo } = useToqueLargo();
   const ateneoAbiertoEn = useRef(0);
   const cerrarAteneo = (leidos: string[]) => {
     if (Date.now() - ateneoAbiertoEn.current >= ATENEO_LECTURA_MIN_MS) dispatch({ type: 'ATENEO_VIEWED', leidos });
@@ -44,11 +46,13 @@ export function EventScreen() {
 
   // Con el Ateneo abierto el reloj espera: leerlo no puede costarle el dilema al alumno.
   useEffect(() => {
-    if (!state.strictJudge || state.feedback || !ev || showAteneo) return;
-    const id = setInterval(() => setTimeLeft(t => Math.max(0, t - 1)), 1000);
+    if (!state.strictJudge || state.feedback || !ev || showAteneo || state.salidaPendiente) return;
+    // Con la app en segundo plano (otra pestaña, el celular bloqueado, otra aplicación) el reloj espera:
+    // si siguiera, el alumno volvería para encontrarse con una opción elegida al azar y la Indiferencia sumada.
+    const id = setInterval(() => setTimeLeft(t => (document.visibilityState === 'hidden' ? t : Math.max(0, t - 1))), 1000);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.strictJudge, state.current, state.feedback, showAteneo]);
+  }, [state.strictJudge, state.current, state.feedback, showAteneo, state.salidaPendiente]);
 
   // Auto-pick a random option once the countdown reaches zero.
   useEffect(() => {
@@ -134,13 +138,14 @@ export function EventScreen() {
                   data-p={opt.philosophy}
                   role="button"
                   tabIndex={0}
-                  onClick={() => elegir(opt)}
+                  {...toqueLargo}
+                  onClick={() => { if (fueToqueLargo()) return; window._hideTip?.(); elegir(opt); }}
                   onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(opt); } }}
                 >
                   {!state.hiddenPhilosophy && (
                     <div className="option-tag">{PHILO_LABELS[opt.philosophy] || opt.philosophy}</div>
                   )}
-                  <div className="option-text" dangerouslySetInnerHTML={{ __html: wrapTerms(opt.text) }} />
+                  <div className="option-text" dangerouslySetInnerHTML={{ __html: wrapTerms(opt.text, true) }} />
                   <div className="option-arrow">→</div>
                 </div>
               ))}
