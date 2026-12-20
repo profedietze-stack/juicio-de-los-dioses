@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 // @ts-expect-error modulo .mjs sin tipos, compartido con el sellador
 import { leerSw, huella } from '../scripts/huella-sw.mjs';
@@ -24,6 +25,19 @@ describe('service worker', () => {
     const { nombre } = leerSw(raiz) as { nombre: string };
     expect(nombre).toBe(sello.cacheName);
     expect(huella(raiz)).toBe(sello.huella);
+  });
+
+  it('la huella no depende del fin de linea: el sello hecho en Windows vale en el CI', () => {
+    const conFinDeLinea = (fin: string) => {
+      const dir = mkdtempSync(join(tmpdir(), 'sello-'));
+      mkdirSync(join(dir, 'public'));
+      writeFileSync(join(dir, 'public', 'sw.js'), ["const CACHE_NAME = 'x-v1';", 'const APP_SHELL = [`${BASE}manifest.json`];'].join(fin));
+      writeFileSync(join(dir, 'public', 'manifest.json'), ['{', '  "name": "x"', '}'].join(fin));
+      const h = huella(dir) as string;
+      rmSync(dir, { recursive: true, force: true });
+      return h;
+    };
+    expect(conFinDeLinea('\r\n')).toBe(conFinDeLinea('\n'));
   });
 
   it('nunca guarda errores ni respuestas parciales, y respondWith no rechaza', () => {
