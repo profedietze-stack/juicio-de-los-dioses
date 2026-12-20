@@ -81,3 +81,22 @@ test('el boton ☰ Salir del juego retira la entrada extra: despues Atras no abr
   await page.goBack();
   expect(page.url()).toBe('about:blank');
 });
+
+// Recargar a mitad de partida deja la entrada extra en el historial, y esa entrada ya no es del mismo documento:
+// retirarla con history.back() volvia a cargar la pagina al llegar al menu y no se podia retomar.
+test('recargar a mitad de partida: el menu se queda quieto, se retoma y Atras vuelve a abrir el cartel', async ({ page }) => {
+  await empezar(page);
+  await page.locator('.option-card').first().tap({ position: { x: 6, y: 6 } });
+  await page.locator('.fb-continue').tap();
+  await expect(page.locator('.hud-prog')).toContainText('2 / 15');
+  await page.reload();
+  await page.locator('.splash-continue').tap();
+  await expect(page.locator('#screen-menu')).toBeVisible();
+  await page.evaluate(() => { (window as unknown as { __sigue: boolean }).__sigue = true; });
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => (window as unknown as { __sigue?: boolean }).__sigue), 'la pagina no se volvio a cargar sola').toBe(true);
+  await page.getByRole('button', { name: 'Continuar Partida' }).tap();
+  await expect(page.locator('#screen-event')).toBeVisible();
+  await page.goBack();
+  await expect(cartel(page)).toBeVisible();
+});

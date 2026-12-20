@@ -19,14 +19,21 @@ export function BackGuard() {
 
   const armar = () => { if (history.state?.[MARCA] !== true) history.pushState({ [MARCA]: true }, ''); };
 
+  const veniaJugando = useRef(false);
   useEffect(() => {
+    const marcada = history.state?.[MARCA] === true;
     if (enPartida) {
       armar();
-    } else if (history.state?.[MARCA] === true) {
+    } else if (marcada && veniaJugando.current) {
       // salio de la partida por los botones del juego: la entrada extra se retira para que Atras no quede «muerto»
       ignorar.current++;
       history.back();
+    } else if (marcada) {
+      // Sobro de antes de recargar la pagina. Volver atras desde aca es cargar OTRA vez la pagina,
+      // asi que solo se le quita la marca.
+      history.replaceState(null, '');
     }
+    veniaJugando.current = enPartida;
   }, [enPartida]);
 
   useEffect(() => {
