@@ -965,3 +965,18 @@ body::before{
 @media (prefers-reduced-motion:reduce){
   .menu-emblem,.splash-emblem,.splash-loading{animation:none;}
 }
+
+/* Celular acostado: falta alto y sobra ancho. HUD en una fila con simbolos y el pie pasa a una columna a la derecha.
+   Va al final: pisa los margenes que el bloque tactil le pone al pie. */
+@media (orientation:landscape) and (max-height:520px){
+  .hud-largo,.hud-titulo,.pie-texto,.tr-toggle-largo{display:none;}
+  .tr-toggle-corto{display:inline;}
+  .hud-top-sticky{padding:.3rem .6rem;margin-bottom:.3rem;}
+  .hud-stack{flex-direction:row;align-items:center;gap:.6rem;}
+  .hud-fila{flex:0 0 auto;width:auto;margin:0;gap:.5rem;}
+  .tr-compact{flex:1 1 0;min-width:0;width:auto;margin:0;gap:.6rem;}
+  #app{flex-direction:row;padding-bottom:env(safe-area-inset-bottom);}
+  #main{min-width:0;}
+  #footer{flex-direction:column;flex-wrap:nowrap;justify-content:space-evenly;gap:.3rem;padding:.3rem .35rem;border-top:0;border-left:1px solid rgba(212,175,55,.18);}
+  #footer .btn-sm{width:44px;padding:0;letter-spacing:0;font-size:1.1rem;}
+}

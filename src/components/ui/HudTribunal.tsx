@@ -195,8 +195,8 @@ export function HudTribunal({ current, total, tribunal, onExit }: HudTribunalPro
     <>
       <div className="hud-top-sticky hud-stack">
         <div className="hud-fila">
-          <span className="hud-prog">Evento <span id="hud-count">{current + 1}</span> / {total}</span>
-          <button className="hud-exit" onClick={onExit}>☰ Salir</button>
+          <span className="hud-prog"><span className="hud-largo">Evento </span><span id="hud-count">{current + 1}</span> / {total}</span>
+          <button className="hud-exit" aria-label="☰ Salir" onClick={onExit}>☰<span className="hud-largo"> Salir</span></button>
           <span className="hud-titulo">⚖ Tribunal</span>
         </div>
         <div className="tr-compact">

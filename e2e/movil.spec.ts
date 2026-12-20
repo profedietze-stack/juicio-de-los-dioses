@@ -410,3 +410,38 @@ test.describe('audio silenciado', () => {
     expect(audios, 'archivos de audio pedidos').toEqual([]);
   });
 });
+
+// Celular acostado: el alto es lo que falta. HUD en una fila con simbolos y los botones del pie en una columna
+// al costado, para que el dilema entre en la primera vista.
+test.describe('celular acostado', () => {
+  for (const [w, h] of [[568, 320], [640, 360], [844, 390]]) {
+    test(`${w}x${h}: HUD de una fila y pie en columna a la derecha`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await empezarPartidaCorta(page);
+      await decidir(page, 0);
+      await expect(page.locator('.hud-prog')).toContainText('2 / 15');
+      await esperarQuieto(page);
+      const m = await page.evaluate(() => {
+        const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+        const botones = [...document.querySelectorAll('#footer button')].map(b => b.getBoundingClientRect());
+        const main = document.getElementById('main')!;
+        return {
+          hud: Math.round(r('.hud-top-sticky').height),
+          pie: { izq: Math.round(r('#footer').left), ancho: Math.round(r('#footer').width), alto: Math.round(r('#footer').height) },
+          botonesDentro: botones.every(b => b.top >= 0 && b.bottom <= innerHeight && b.right <= innerWidth && b.width >= 43.5 && b.height >= 43.5),
+          mainAlto: main.clientHeight, W: innerWidth, H: innerHeight,
+          desborde: main.scrollWidth - main.clientWidth,
+        };
+      });
+      expect(m.hud, 'alto del HUD').toBeLessThanOrEqual(64);
+      expect(m.pie.ancho, 'ancho del pie').toBeLessThanOrEqual(70);
+      expect(m.pie.izq + m.pie.ancho).toBeGreaterThanOrEqual(m.W - 1);
+      expect(m.mainAlto, 'alto para el juego').toBeGreaterThanOrEqual(m.H - 1);
+      expect(m.botonesDentro, 'los cuatro botones del pie, enteros y de 44 px').toBe(true);
+      expect(m.desborde, 'desborde horizontal').toBeLessThanOrEqual(0);
+      await expect(page.getByRole('button', { name: '☰ Salir' })).toBeVisible();
+      await expect(page.getByRole('button', { name: '☰ Menú' })).toBeVisible();
+      await expect(page.getByRole('button', { name: '⚙ Opciones' })).toBeVisible();
+    });
+  }
+});
