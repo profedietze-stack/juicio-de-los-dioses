@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../state/useGame';
 import { wrapTerms } from '../../engine/wrapTerms';
+import { useToqueLargo } from '../ui/useToqueLargo';
 import { getEventImg, getEventThemeLabel } from '../../engine/canvasRenderer';
 import { HudTribunal } from '../ui/HudTribunal';
 import { ChipsEfectos } from '../ui/ChipsEfectos';
@@ -22,6 +23,7 @@ export function EventScreen() {
   const [timeLeft, setTimeLeft] = useState(STRICT_JUDGE_SECONDS);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [showAteneo, setShowAteneo] = useState(false);
+  const { manejadores: toqueLargo, fueToqueLargo } = useToqueLargo();
   const ateneoAbiertoEn = useRef(0);
   const cerrarAteneo = (leidos: string[]) => {
     if (Date.now() - ateneoAbiertoEn.current >= ATENEO_LECTURA_MIN_MS) dispatch({ type: 'ATENEO_VIEWED', leidos });
@@ -136,13 +138,14 @@ export function EventScreen() {
                   data-p={opt.philosophy}
                   role="button"
                   tabIndex={0}
-                  onClick={() => elegir(opt)}
+                  {...toqueLargo}
+                  onClick={() => { if (fueToqueLargo()) return; window._hideTip?.(); elegir(opt); }}
                   onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(opt); } }}
                 >
                   {!state.hiddenPhilosophy && (
                     <div className="option-tag">{PHILO_LABELS[opt.philosophy] || opt.philosophy}</div>
                   )}
-                  <div className="option-text" dangerouslySetInnerHTML={{ __html: wrapTerms(opt.text) }} />
+                  <div className="option-text" dangerouslySetInnerHTML={{ __html: wrapTerms(opt.text, true) }} />
                   <div className="option-arrow">→</div>
                 </div>
               ))}
