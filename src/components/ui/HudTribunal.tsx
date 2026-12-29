@@ -4,6 +4,7 @@ import type { PanKey, TribunalState, ViceKey } from '../../types';
 import { balanzas, sombraTotal, umbralCondena, type EstadoBalanza } from '../../engine/tribunal';
 import { VICE_KEYS } from '../../data/tribunal/parser';
 import { PANES, VICIOS } from '../../data/tribunalTextos';
+import { transicion } from '../../engine/transicion';
 
 interface HudTribunalProps {
   current: number;
@@ -195,8 +196,8 @@ export function HudTribunal({ current, total, tribunal, onExit }: HudTribunalPro
     <>
       <div className="hud-top-sticky hud-stack">
         <div className="hud-fila">
-          <span className="hud-prog">Evento <span id="hud-count">{current + 1}</span> / {total}</span>
-          <button className="hud-exit" onClick={onExit}>☰ Salir</button>
+          <span className="hud-prog"><span className="hud-largo">Evento </span><span id="hud-count">{current + 1}</span> / {total}</span>
+          <button className="hud-exit" aria-label="☰ Salir" onClick={onExit}>☰<span className="hud-largo"> Salir</span></button>
           <span className="hud-titulo">⚖ Tribunal</span>
         </div>
         <div className="tr-compact">
@@ -210,7 +211,7 @@ export function HudTribunal({ current, total, tribunal, onExit }: HudTribunalPro
           <button
             type="button" className="tr-toggle" aria-expanded={abierto} aria-controls="tribunal"
             aria-label={abierto ? 'Ocultar el Tribunal' : 'Ver el Tribunal'}
-            onClick={() => setAbierto(a => !a)}
+            onClick={() => transicion(() => setAbierto(a => !a))}
           >
             <span className="tr-toggle-largo">{abierto ? 'Ocultar el Tribunal ▴' : 'Ver el Tribunal ▾'}</span>
             <span className="tr-toggle-corto" aria-hidden="true">⚖ {abierto ? '▴' : '▾'}</span>

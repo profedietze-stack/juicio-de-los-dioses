@@ -54,6 +54,13 @@ describe('seen map', () => {
 });
 
 describe('autosave', () => {
+  it('devuelve true si guardo y false si el almacenamiento rechaza la escritura', () => {
+    expect(autosave(autosaveData())).toBe(true);
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+    expect(autosave(autosaveData())).toBe(false);
+    spy.mockRestore();
+  });
+
   it('las opciones ya no traen `impact`: un guardado sin el campo se retoma, y uno viejo con el campo tambien', () => {
     autosave(autosaveData({ decisions: [{ text: 'x', philosophy: 'utilitarismo' }] }));
     expect(loadSavedGame()?.decisions).toHaveLength(1);

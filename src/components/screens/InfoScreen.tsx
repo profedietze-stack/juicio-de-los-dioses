@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useGame } from '../../state/useGame';
 import { Button } from '../ui/Button';
 import { snd } from '../../engine/audio';
+import { transicion } from '../../engine/transicion';
 
 type TabId = 'sobre' | 'filosof' | 'aula' | 'activid' | 'eval';
 
@@ -25,7 +26,7 @@ export function InfoScreen() {
             <button
               key={t.id}
               className={`tab-btn${active === t.id ? ' active' : ''}`}
-              onClick={() => { snd('tab'); setActive(t.id); }}
+              onClick={() => { snd('tab'); transicion(() => setActive(t.id)); }}
             >
               {t.label}
             </button>

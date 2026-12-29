@@ -93,9 +93,9 @@ test('Ateneo: selecting philosophers surfaces their comments on a covered dilemm
   await expect(page.locator('.ateneo-open-btn')).toBeVisible();
   await page.locator('.ateneo-open-btn').click();
   await expect(page.locator('#ateneo-modal')).toBeVisible();
-  await expect(page.getByText('Immanuel Kant')).toBeVisible();
-  await expect(page.getByText('John Stuart Mill')).toBeVisible();
+  await expect(page.locator('#ateneo-modal .ateneo-modal-name', { hasText: 'Immanuel Kant' })).toBeVisible();
+  await expect(page.locator('#ateneo-modal .ateneo-modal-name', { hasText: 'John Stuart Mill' })).toBeVisible();
 
-  await page.getByText('Cerrar').click();
+  await page.getByRole('button', { name: 'Cerrar' }).click();
   await expect(page.locator('#ateneo-modal')).toHaveCount(0);
 });

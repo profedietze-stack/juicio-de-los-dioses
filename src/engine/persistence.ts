@@ -3,8 +3,9 @@ import { ALL_PHILO_KEYS } from './results';
 import { achievements } from '../data/achievements';
 import { PAN_KEYS, VICE_KEYS } from '../data/tribunal/parser';
 
-function lsSet(key: string, val: unknown) {
-  try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* storage unavailable */ }
+// Devuelve si se guardo de verdad: modo privado o almacenamiento lleno tiran al escribir.
+function lsSet(key: string, val: unknown): boolean {
+  try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch { return false; }
 }
 
 // ── SCHEMA VERSIONING ───────────────────────────────────
@@ -27,8 +28,8 @@ function readVersioned<T>(key: string, expectedVersion: number, isValid: (v: unk
   return parseVersioned(parsed, expectedVersion, isValid);
 }
 
-function writeVersioned(key: string, version: number, data: unknown) {
-  lsSet(key, { version, data });
+function writeVersioned(key: string, version: number, data: unknown): boolean {
+  return lsSet(key, { version, data });
 }
 
 // 2: el Tribunal (balanzas y Sombra) reemplaza a la barra de 0..100. Un guardado
@@ -166,8 +167,9 @@ export function getHistory(): HistoryRecord[] {
 // ── AUTOSAVE ────────────────────────────────────────────
 const SAVE_KEY = 'gameInProgress';
 
-export function autosave(data: AutosaveData) {
-  writeVersioned(SAVE_KEY, SAVE_VERSION, data);
+/** true si el guardado quedo escrito; el aviso «Partida guardada» solo se muestra en ese caso. */
+export function autosave(data: AutosaveData): boolean {
+  return writeVersioned(SAVE_KEY, SAVE_VERSION, data);
 }
 
 export function loadSavedGame(): AutosaveData | null {

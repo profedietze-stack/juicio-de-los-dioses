@@ -1,4 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#07070f"/>
-  <text x="32" y="46" font-size="38" text-anchor="middle" fill="#d4af37" font-family="serif">⚖</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#07070f"/>
+  <g id="balanza" fill="none" stroke="#d4af37" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 112V392M170 400H342M112 170H400"/>
+    <path d="M112 170L72 296M112 170L152 296M400 170L360 296M400 170L440 296" stroke-width="9"/>
+    <path d="M62 296H162A50 44 0 0 1 62 296ZM350 296H450A50 44 0 0 1 350 296Z" fill="#d4af37" stroke-width="8"/>
+    <circle cx="256" cy="104" r="20" fill="#d4af37" stroke="none"/>
+  </g>
 </svg>

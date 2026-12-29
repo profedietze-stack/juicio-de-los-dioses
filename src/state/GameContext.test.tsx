@@ -412,3 +412,63 @@ describe('Ateneo: que pensadores leyo el alumno en cada dilema', () => {
     expect(screen.getByTestId('leidos').textContent).toBe('kant|-');
   });
 });
+
+describe('aviso «Partida guardada»', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.restoreAllMocks());
+
+  function Jugar() {
+    const { state, dispatch, toast } = useGame();
+    return (
+      <>
+        <button onClick={() => dispatch({ type: 'BEGIN_GAME' })}>begin</button>
+        <button onClick={() => { dispatch({ type: 'CHOOSE', option: state.sessionEvents[0].options[0] }); dispatch({ type: 'ADVANCE_FROM_FEEDBACK' }); }}>elegir</button>
+        <div data-testid="toast">{toast.visible ? toast.text : ''}</div>
+      </>
+    );
+  }
+  function jugarUnaDecision() {
+    render(<GameProvider><Jugar /></GameProvider>);
+    fireEvent.click(screen.getByText('begin'));
+    fireEvent.click(screen.getByText('elegir'));
+  }
+
+  it('avisa que se guardo cuando el guardado quedo escrito', () => {
+    jugarUnaDecision();
+    expect(screen.getByTestId('toast').textContent).toBe('Partida guardada');
+    expect(hasSavedGame()).toBe(true);
+  });
+
+  it('no avisa que se guardo si el almacenamiento rechaza la escritura (modo privado o lleno)', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+    jugarUnaDecision();
+    expect(screen.getByTestId('toast').textContent).not.toBe('Partida guardada');
+  });
+});
+
+describe('doble toque', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('un segundo toque no suma otra decision ni saltea un dilema', () => {
+    function Doble() {
+      const { state, dispatch } = useGame();
+      const option = state.sessionEvents[0]?.options[0];
+      return (
+        <>
+          <button onClick={() => dispatch({ type: 'BEGIN_GAME' })}>empezar</button>
+          <button onClick={() => option && dispatch({ type: 'CHOOSE', option })}>elegir</button>
+          <button onClick={() => dispatch({ type: 'ADVANCE_FROM_FEEDBACK' })}>seguir</button>
+          <div data-testid="estado">{state.decisions.length}/{state.current}</div>
+        </>
+      );
+    }
+    render(<GameProvider><Doble /></GameProvider>);
+    fireEvent.click(screen.getByText('empezar'));
+    fireEvent.click(screen.getByText('elegir'));
+    fireEvent.click(screen.getByText('elegir'));
+    expect(screen.getByTestId('estado').textContent).toBe('1/0');
+    fireEvent.click(screen.getByText('seguir'));
+    fireEvent.click(screen.getByText('seguir'));
+    expect(screen.getByTestId('estado').textContent).toBe('1/1');
+  });
+});

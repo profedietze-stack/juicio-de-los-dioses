@@ -72,4 +72,27 @@ describe('dialogos modales accesibles', () => {
     }
     pantalla.remove();
   });
+
+  // Un panel mas alto que la ventana (el Ateneo en un celular de 640 px) se abria ya scrolleado 244 px:
+  // el foco inicial iba al boton «Cerrar», al final, y el navegador desplazaba el panel para mostrarlo.
+  it('el foco entra sin desplazar el panel: el modal se abre mostrando su principio', () => {
+    const foco = vi.spyOn(HTMLElement.prototype, 'focus');
+    try {
+      const casos: [string, JSX.Element][] = [
+        ['ateneo', <AteneoModal key="a" dilemmaId={1} selection={[]} onClose={() => {}} />],
+        ['opciones', <OptionsModal key="o" onClose={() => {}} />],
+        ['confirm', <ConfirmDialog key="c" title="T" body="B" confirmLabel="Sí" cancelLabel="No" onConfirm={() => {}} onCancel={() => {}} />],
+      ];
+      for (const [nombre, modal] of casos) {
+        foco.mockClear();
+        const r = render(modal);
+        expect(foco.mock.calls.length, nombre).toBeGreaterThan(0);
+        for (const llamada of foco.mock.calls) expect(llamada[0], nombre).toMatchObject({ preventScroll: true });
+        r.unmount();
+        foco.mockClear();
+      }
+    } finally {
+      foco.mockRestore();
+    }
+  });
 });

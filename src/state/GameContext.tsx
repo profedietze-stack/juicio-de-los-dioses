@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import type { GameState, Dilemma, DilemmaOption } from '../types';
 import { eventPool } from '../data/dilemmas';
 import { buildNewSession, recordSeenDilemas, sortearOpciones, FULL_SESSION_LENGTH } from '../engine/poolBuilder';
@@ -11,6 +11,7 @@ import { computeEngagement } from '../engine/engagement';
 import { proximoInvitado } from '../engine/ateneo';
 import { PHILO_DATA } from '../data/philosophies';
 import { GameContext } from './useGame';
+import { transicion } from '../engine/transicion';
 
 export type Action =
   | { type: 'GO_TO_SCREEN'; screen: GameState['screen'] }
@@ -27,7 +28,15 @@ export type Action =
   | { type: 'ADVANCE_FROM_FEEDBACK' }
   | { type: 'TICK_TIMER' }
   | { type: 'EXIT_TO_MENU' }
+  | { type: 'ABRIR_SALIDA' }
+  | { type: 'CERRAR_SALIDA' }
   | { type: 'SET_UNLOCKED'; unlocked: string[] };
+
+// Las que cambian lo que se ve: se muestran con un fundido.
+const CON_TRANSICION: ReadonlySet<Action['type']> = new Set([
+  'GO_TO_SCREEN', 'GO_TO_INTRO', 'BEGIN_GAME', 'CONTINUE_GAME', 'CHOOSE', 'CHOOSE_TIMEOUT',
+  'ADVANCE_FROM_FEEDBACK', 'EXIT_TO_MENU', 'ABRIR_SALIDA', 'CERRAR_SALIDA',
+]);
 
 // Dejar que se acabe el reloj es mirar para otro lado: alimenta la Indiferencia.
 const CASTIGO_POR_TIEMPO = { pans: {}, vices: { Ind: 1 } };
@@ -54,6 +63,7 @@ const initialState: GameState = {
   ateneoConsultCounts: [],
   ateneoLeidosCurrent: [],
   ateneoLeidos: [],
+  salidaPendiente: false,
 };
 
 // Tiempo que el alumno tuvo el dilema delante: descuenta el que pasó con la pestaña
@@ -149,6 +159,8 @@ function reducer(state: GameState, action: Action): GameState {
     }
 
     case 'CHOOSE': {
+      // Con el fundido el panel aparece un cuadro despues: un segundo toque no puede elegir dos veces.
+      if (state.feedback) return state;
       // Note: `current` deliberately does NOT advance here. The original
       // keeps showing the just-answered dilemma underneath the feedback
       // panel and only calls loadEvent() again (which reads the advanced
@@ -170,6 +182,7 @@ function reducer(state: GameState, action: Action): GameState {
     }
 
     case 'CHOOSE_TIMEOUT': {
+      if (state.feedback) return state;
       // Same as CHOOSE, plus a cost in Indiferencia for letting the clock run
       // out under Juez Estricto mode.
       const tribunal = aplicarEfectos(aplicarEfectos(state.tribunal, action.option.effects), CASTIGO_POR_TIEMPO);
@@ -202,6 +215,7 @@ function reducer(state: GameState, action: Action): GameState {
       };
 
     case 'ADVANCE_FROM_FEEDBACK': {
+      if (!state.feedback) return state;
       const nextCurrent = state.current + 1;
       if (nextCurrent >= state.sessionEvents.length) {
         return { ...state, current: nextCurrent, screen: 'result', feedback: null };
@@ -225,7 +239,13 @@ function reducer(state: GameState, action: Action): GameState {
       return { ...state, timerSeconds: state.startTime ? Math.floor((Date.now() - state.startTime) / 1000) : 0 };
 
     case 'EXIT_TO_MENU':
-      return { ...state, screen: 'menu' };
+      return { ...state, screen: 'menu', salidaPendiente: false };
+
+    case 'ABRIR_SALIDA':
+      return state.screen === 'event' ? { ...state, salidaPendiente: true } : state;
+
+    case 'CERRAR_SALIDA':
+      return { ...state, salidaPendiente: false };
 
     case 'SET_UNLOCKED':
       return { ...state, unlocked: action.unlocked };
@@ -236,7 +256,11 @@ function reducer(state: GameState, action: Action): GameState {
 }
 
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const [state, aplicar] = useReducer(reducer, initialState);
+  const dispatch = useCallback((action: Action) => {
+    if (CON_TRANSICION.has(action.type)) transicion(() => aplicar(action));
+    else aplicar(action);
+  }, []);
   const finishedRef = useRef(false);
   // Los efectos de abajo corren a proposito solo al cambiar de pantalla o de dilema; leen el
   // resto del estado de este ref para no volver a dispararse con cada cambio.
@@ -266,7 +290,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (state.screen !== 'event') return;
     const id = setInterval(() => dispatch({ type: 'TICK_TIMER' }), 1000);
     return () => clearInterval(id);
-  }, [state.screen]);
+  }, [state.screen, dispatch]);
 
   // Con la pestaña oculta el tiempo no cuenta como reflexión: dejar el juego abierto
   // y salir a hacer otra cosa no puede dar el puntaje de «se detuvo a pensar».
@@ -275,7 +299,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const alCambiar = () => dispatch({ type: document.visibilityState === 'hidden' ? 'PAUSE_DILEMMA' : 'RESUME_DILEMMA', at: Date.now() });
     document.addEventListener('visibilitychange', alCambiar);
     return () => document.removeEventListener('visibilitychange', alCambiar);
-  }, [state.screen]);
+  }, [state.screen, dispatch]);
 
   // One continuous session playlist, independent of which screen is showing
   // — starts once when GameProvider mounts (after the splash screen, see
@@ -291,7 +315,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const st = latest.current;
     if (st.screen !== 'event' || st.current === 0 || !st.startTime) return;
-    autosave({
+    const guardado = autosave({
       current: st.current,
       tribunal: st.tribunal,
       hiddenPhilosophy: st.hiddenPhilosophy,
@@ -307,7 +331,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       ateneoConsultCounts: st.ateneoConsultCounts,
       ateneoLeidos: st.ateneoLeidos,
     });
-    showToast('Partida guardada', 2400);
+    if (guardado) showToast('Partida guardada', 2400);
   }, [screen, dilemaActual]);
 
   // On reaching the result screen: compute the ending, persist history +
@@ -350,7 +374,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       topDeliberated: engagement.topDeliberated,
     });
     recordSeenDilemas(st.sessionEvents);
-  }, [state.screen]);
+  }, [state.screen, dispatch]);
 
   // Reset the "finished" guard whenever a new game starts.
   useEffect(() => {

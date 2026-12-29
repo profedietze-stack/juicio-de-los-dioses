@@ -169,4 +169,5 @@ export interface GameState {
   strictJudge: boolean; // enable the per-dilemma countdown timer
   ateneoSelection: string[]; // philosopher ids chosen for this playthrough (3..6, mandatory) + invitados
   ateneoInvitados: { id: string; en: number }[]; // pensadores que el Ateneo sumó solo; en = decisiones al llegar
+  salidaPendiente: boolean; // el cartel de «Atrás» (salir de la partida o del juego) está abierto: el reloj espera
 }

@@ -10,6 +10,7 @@ import { PHILO_DATA } from '../../data/philosophies';
 import { PHILO_CLS } from '../../engine/philosophyDisplay';
 import { fmtTime } from '../../engine/fmtTime';
 import { snd } from '../../engine/audio';
+import { transicion } from '../../engine/transicion';
 
 const ZONE_COLORS: Record<string, string> = {
   deification: 'var(--gold)', enlightenment: 'rgba(39,174,96,.85)',
@@ -253,7 +254,7 @@ export function AchievementsScreen() {
           {!snapshots.length ? (
             <div className="saved-empty">No hay informes guardados. Completá una partida para guardar tu informe filosófico.</div>
           ) : snapshots.map((s, i) => (
-            <div className="saved-result-card" key={s.id} onClick={() => setOpenSnapshotIdx(i)}>
+            <div className="saved-result-card" key={s.id} onClick={() => transicion(() => setOpenSnapshotIdx(i))}>
               <div className="src-date">{s.date || '—'}</div>
               <div className="src-ending">{s.endingIcon || '⚖'} {s.ending || '—'}</div>
               <div className="src-score">{s.score}<span style={{ fontSize: '.6rem', color: 'var(--muted)' }}> pts</span></div>
@@ -271,7 +272,7 @@ export function AchievementsScreen() {
         <Button ghost small onClick={() => fileInputRef.current?.click()}>⬆ Importar Progreso</Button>
         <input ref={fileInputRef} type="file" accept="application/json" hidden onChange={handleFileSelected} />
         {importError && <div style={{ color: 'rgba(200,80,80,.9)', fontSize: '.75rem', textAlign: 'center', maxWidth: 320 }}>{importError}</div>}
-        <Button danger small sound="danger" onClick={() => setConfirmingClear(true)}>⚠ Borrar progreso y volver a empezar</Button>
+        <Button danger small sound="danger" onClick={() => transicion(() => setConfirmingClear(true))}>⚠ Borrar progreso y volver a empezar</Button>
       </div>
 
       {confirmingClear && (
@@ -281,7 +282,7 @@ export function AchievementsScreen() {
           confirmLabel="Borrar todo"
           cancelLabel="Cancelar"
           onConfirm={() => { clearProgress(); setConfirmingClear(false); forceRefresh(n => n + 1); }}
-          onCancel={() => setConfirmingClear(false)}
+          onCancel={() => transicion(() => setConfirmingClear(false))}
         />
       )}
 
@@ -292,12 +293,12 @@ export function AchievementsScreen() {
           confirmLabel="Reemplazar"
           cancelLabel="Cancelar"
           onConfirm={confirmImport}
-          onCancel={() => setPendingImport(null)}
+          onCancel={() => transicion(() => setPendingImport(null))}
         />
       )}
 
       {openSnapshotIdx !== null && snapshots[openSnapshotIdx] && (
-        <SnapshotDetailModal snapshot={snapshots[openSnapshotIdx]} onClose={() => { snd('nav'); setOpenSnapshotIdx(null); }} />
+        <SnapshotDetailModal snapshot={snapshots[openSnapshotIdx]} onClose={() => { snd('nav'); transicion(() => setOpenSnapshotIdx(null)); }} />
       )}
     </div>
   );
