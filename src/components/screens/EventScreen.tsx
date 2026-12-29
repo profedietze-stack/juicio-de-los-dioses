@@ -13,10 +13,12 @@ import { ATENEO_LECTURA_MIN_MS } from '../../engine/engagement';
 import { filosofoDestacado, nombreCorto, opinionesDelAteneo } from '../../engine/ateneo';
 import { philosophers } from '../../data/philosophers';
 import { AteneoModal } from '../modals/AteneoModal';
-import { transicion } from '../../engine/transicion';
+import { hayAnimacion, transicion } from '../../engine/transicion';
 import type { DilemmaOption } from '../../types';
 
 const STRICT_JUDGE_SECONDS = 20;
+// Cuanto se ve destacada la tarjeta elegida antes del panel de respuesta.
+const DESTACAR_MS = 520;
 
 export function EventScreen() {
   const { state, dispatch } = useGame();
@@ -26,6 +28,9 @@ export function EventScreen() {
   const [showAteneo, setShowAteneo] = useState(false);
   const { manejadores: toqueLargo, fueToqueLargo } = useToqueLargo();
   const ateneoAbiertoEn = useRef(0);
+  const [elegida, setElegida] = useState<number | null>(null);
+  const espera = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(espera.current), []);
   const cerrarAteneo = (leidos: string[]) => {
     if (Date.now() - ateneoAbiertoEn.current >= ATENEO_LECTURA_MIN_MS) dispatch({ type: 'ATENEO_VIEWED', leidos });
     transicion(() => setShowAteneo(false));
@@ -33,6 +38,7 @@ export function EventScreen() {
 
   useEffect(() => {
     setImgLoaded(false);
+    setElegida(null);
     const main = document.getElementById('main');
     if (main) main.scrollTop = 0;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -47,13 +53,13 @@ export function EventScreen() {
 
   // Con el Ateneo abierto el reloj espera: leerlo no puede costarle el dilema al alumno.
   useEffect(() => {
-    if (!state.strictJudge || state.feedback || !ev || showAteneo || state.salidaPendiente) return;
+    if (!state.strictJudge || state.feedback || !ev || showAteneo || state.salidaPendiente || elegida !== null) return;
     // Con la app en segundo plano (otra pestaña, el celular bloqueado, otra aplicación) el reloj espera:
     // si siguiera, el alumno volvería para encontrarse con una opción elegida al azar y la Indiferencia sumada.
     const id = setInterval(() => setTimeLeft(t => (document.visibilityState === 'hidden' ? t : Math.max(0, t - 1))), 1000);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.strictJudge, state.current, state.feedback, showAteneo, state.salidaPendiente]);
+  }, [state.strictJudge, state.current, state.feedback, showAteneo, state.salidaPendiente, elegida]);
 
   // Auto-pick a random option once the countdown reaches zero.
   useEffect(() => {
@@ -70,7 +76,14 @@ export function EventScreen() {
   const invitado = invitacion ? philosophers.find(p => p.id === invitacion.id) : undefined;
   const destacado = filosofoDestacado(state.ateneoSelection, ev.id, state.current, invitacion?.id);
   const yaLeyo = state.ateneoViewsCurrent > 0;
-  const elegir = (opt: DilemmaOption) => { snd('choose'); dispatch({ type: 'CHOOSE', option: opt }); };
+  const elegir = (i: number, opt: DilemmaOption) => {
+    if (elegida !== null) return;
+    snd('choose');
+    if (!hayAnimacion()) { dispatch({ type: 'CHOOSE', option: opt }); return; }
+    // No se quita el destaque despues: el fundido tiene que capturar la tarjeta destacada.
+    setElegida(i);
+    espera.current = setTimeout(() => dispatch({ type: 'CHOOSE', option: opt }), DESTACAR_MS);
+  };
 
   return (
     <div className="screen event-screen active" id="screen-event">
@@ -134,14 +147,14 @@ export function EventScreen() {
               {ev.options.map((opt, i) => (
                 <div
                   key={i}
-                  className="option-card option-enter"
+                  className={`option-card option-enter ${elegida === null ? '' : elegida === i ? 'chosen' : 'dimmed'}`}
                   style={{ animationDelay: `${i * 0.06}s` }}
                   data-p={opt.philosophy}
                   role="button"
                   tabIndex={0}
                   {...toqueLargo}
-                  onClick={() => { if (fueToqueLargo()) return; window._hideTip?.(); elegir(opt); }}
-                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(opt); } }}
+                  onClick={() => { if (fueToqueLargo()) return; window._hideTip?.(); elegir(i, opt); }}
+                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(i, opt); } }}
                 >
                   {!state.hiddenPhilosophy && (
                     <div className="option-tag">{PHILO_LABELS[opt.philosophy] || opt.philosophy}</div>

@@ -2,8 +2,12 @@ import { flushSync } from 'react-dom';
 
 // Fundido entre lo que habia y lo que viene (View Transitions). Sin soporte en el
 // navegador, o si se pide menos movimiento, el cambio se aplica directo.
+export function hayAnimacion(): boolean {
+  return Boolean(document.startViewTransition) && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
 export function transicion(cambio: () => void): void {
-  if (!document.startViewTransition || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+  if (!hayAnimacion()) {
     cambio();
     return;
   }

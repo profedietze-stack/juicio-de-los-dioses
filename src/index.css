@@ -290,7 +290,7 @@ body::before{
 .strict-timer[data-warn="true"]{color:#e05a5a;}
 .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
 .options-grid.many{grid-template-columns:1fr;}
-.option-card{position:relative;cursor:pointer;padding:1.3rem 1.1rem 1.8rem;border:1px solid;background:rgba(7,7,15,.55);text-align:left;transition:transform .22s,box-shadow .22s;overflow:hidden;}
+.option-card{position:relative;cursor:pointer;padding:1.3rem 1.1rem 1.8rem;border:1px solid;background:rgba(7,7,15,.55);text-align:left;transition:transform .22s,box-shadow .22s,opacity .22s,filter .22s;overflow:hidden;}
 @keyframes optionEnter{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
 .option-enter{animation:optionEnter .45s cubic-bezier(.22,1,.36,1) both;}
 .option-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .22s;}
@@ -299,34 +299,34 @@ body::before{
 .option-card:active{transform:translateY(-1px);}
 .option-card[data-p="utilitarismo"]{border-color:rgba(58,110,168,.45);}
 .option-card[data-p="utilitarismo"]::before{background:var(--util-bg);}
-.option-card[data-p="utilitarismo"]:hover{box-shadow:0 8px 30px var(--util-glow);border-color:var(--util);}
+.option-card[data-p="utilitarismo"]:hover,.option-card[data-p="utilitarismo"].chosen{box-shadow:0 8px 30px var(--util-glow);border-color:var(--util);}
 .option-card[data-p="deontologia"]{border-color:rgba(176,50,50,.45);}
 .option-card[data-p="deontologia"]::before{background:var(--deon-bg);}
-.option-card[data-p="deontologia"]:hover{box-shadow:0 8px 30px var(--deon-glow);border-color:var(--deon);}
+.option-card[data-p="deontologia"]:hover,.option-card[data-p="deontologia"].chosen{box-shadow:0 8px 30px var(--deon-glow);border-color:var(--deon);}
 .option-card[data-p="nihilismo"]{border-color:rgba(102,102,119,.4);}
 .option-card[data-p="nihilismo"]::before{background:var(--nihi-bg);}
-.option-card[data-p="nihilismo"]:hover{box-shadow:0 8px 24px var(--nihi-glow);border-color:var(--nihi);}
+.option-card[data-p="nihilismo"]:hover,.option-card[data-p="nihilismo"].chosen{box-shadow:0 8px 24px var(--nihi-glow);border-color:var(--nihi);}
 .option-card[data-p="virtuosismo"]{border-color:rgba(45,122,74,.45);}
 .option-card[data-p="virtuosismo"]::before{background:var(--virt-bg);}
-.option-card[data-p="virtuosismo"]:hover{box-shadow:0 8px 30px var(--virt-glow);border-color:var(--virt);}
+.option-card[data-p="virtuosismo"]:hover,.option-card[data-p="virtuosismo"].chosen{box-shadow:0 8px 30px var(--virt-glow);border-color:var(--virt);}
 .option-card[data-p="existencialismo"]{border-color:rgba(139,92,246,.4);}
 .option-card[data-p="existencialismo"]::before{background:var(--exis-bg);}
-.option-card[data-p="existencialismo"]:hover{box-shadow:0 8px 30px var(--exis-glow);border-color:var(--exis);}
+.option-card[data-p="existencialismo"]:hover,.option-card[data-p="existencialismo"].chosen{box-shadow:0 8px 30px var(--exis-glow);border-color:var(--exis);}
 .option-card[data-p="estoicismo"]{border-color:rgba(196,124,43,.4);}
 .option-card[data-p="estoicismo"]::before{background:var(--esto-bg);}
-.option-card[data-p="estoicismo"]:hover{box-shadow:0 8px 30px var(--esto-glow);border-color:var(--esto);}
+.option-card[data-p="estoicismo"]:hover,.option-card[data-p="estoicismo"].chosen{box-shadow:0 8px 30px var(--esto-glow);border-color:var(--esto);}
 .option-card[data-p="pragmatismo"]{border-color:rgba(14,138,138,.4);}
 .option-card[data-p="pragmatismo"]::before{background:var(--prag-bg);}
-.option-card[data-p="pragmatismo"]:hover{box-shadow:0 8px 30px var(--prag-glow);border-color:var(--prag);}
+.option-card[data-p="pragmatismo"]:hover,.option-card[data-p="pragmatismo"].chosen{box-shadow:0 8px 30px var(--prag-glow);border-color:var(--prag);}
 .option-card[data-p="contractualismo"]{border-color:rgba(107,91,62,.4);}
 .option-card[data-p="contractualismo"]::before{background:var(--cont-bg);}
-.option-card[data-p="contractualismo"]:hover{box-shadow:0 8px 30px var(--cont-glow);border-color:var(--cont);}
+.option-card[data-p="contractualismo"]:hover,.option-card[data-p="contractualismo"].chosen{box-shadow:0 8px 30px var(--cont-glow);border-color:var(--cont);}
 .option-card[data-p="feminismo"]{border-color:rgba(192,82,138,.4);}
 .option-card[data-p="feminismo"]::before{background:var(--femi-bg);}
-.option-card[data-p="feminismo"]:hover{box-shadow:0 8px 30px var(--femi-glow);border-color:var(--femi);}
+.option-card[data-p="feminismo"]:hover,.option-card[data-p="feminismo"].chosen{box-shadow:0 8px 30px var(--femi-glow);border-color:var(--femi);}
 .option-card[data-p="budismo"]{border-color:rgba(184,134,11,.4);}
 .option-card[data-p="budismo"]::before{background:var(--budi-bg);}
-.option-card[data-p="budismo"]:hover{box-shadow:0 8px 30px var(--budi-glow);border-color:var(--budi);}
+.option-card[data-p="budismo"]:hover,.option-card[data-p="budismo"].chosen{box-shadow:0 8px 30px var(--budi-glow);border-color:var(--budi);}
 .option-tag{display:inline-block;font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:2px;text-transform:uppercase;padding:.18rem .48rem;margin-bottom:.75rem;border:1px solid currentColor;opacity:.72;}
 .option-card[data-p="utilitarismo"] .option-tag{color:var(--util);}
 .option-card[data-p="deontologia"]  .option-tag{color:var(--deon);}
@@ -601,11 +601,14 @@ body::before{
 .fb-continue.fp-budi::after{background:var(--budi);}
 .fb-continue.fp-budi:hover{color:var(--bg);box-shadow:0 0 24px var(--budi-glow);}
 
-/* chosen option gets highlighted, others dimmed */
+/* La elegida se destaca y las otras se apagan antes del panel de respuesta. animation:none porque la de entrada,
+   que conserva su ultimo cuadro, pisaria opacity y transform. */
+.option-card.chosen,.option-card.dimmed{animation:none;}
 .option-card.chosen{
-  opacity:1!important;
   cursor:default;
-  transform:none!important;
+  transform:translateY(-4px) scale(1.035)!important;
+  border-width:2px;
+  z-index:1;
 }
 .option-card.chosen::before{opacity:1!important;}
 .option-card.dimmed{

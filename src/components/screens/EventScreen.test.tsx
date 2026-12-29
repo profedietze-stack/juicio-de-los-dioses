@@ -403,3 +403,31 @@ describe('EventScreen: el Ateneo despues de elegir', () => {
     expect(aviso.textContent).toContain(nombreInvitado);
   });
 });
+
+describe('tarjeta elegida', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    // con View Transitions hay animacion: la tarjeta se destaca antes de irse
+    Object.assign(document, { startViewTransition: (cb: () => void) => { cb(); return { ready: Promise.resolve() }; } });
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    delete (document as { startViewTransition?: unknown }).startViewTransition;
+    vi.useRealTimers();
+  });
+
+  it('se destaca, apaga las otras y recien despues abre la respuesta; un segundo toque no cambia la eleccion', () => {
+    renderHarness();
+    const [primera, segunda] = document.querySelectorAll('.option-card');
+    fireEvent.click(primera);
+    fireEvent.click(segunda);
+
+    expect(primera).toHaveClass('chosen');
+    expect(segunda).toHaveClass('dimmed');
+    expect(document.getElementById('feedback-panel')).not.toBeInTheDocument();
+
+    act(() => { vi.advanceTimersByTime(600); });
+    expect(document.getElementById('feedback-panel')).toBeInTheDocument();
+    expect(document.querySelector('.fb-chosen-text')?.textContent).toBe(primera.querySelector('.option-text')?.textContent);
+  });
+});
