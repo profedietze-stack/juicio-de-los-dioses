@@ -5,6 +5,7 @@ import { Button } from '../ui/Button';
 import { ConfirmDialog } from '../modals/ConfirmDialog';
 import { FULL_SESSION_LENGTH, SHORT_SESSION_LENGTH } from '../../engine/poolBuilder';
 import { snd } from '../../engine/audio';
+import { transicion } from '../../engine/transicion';
 
 export function MenuScreen() {
   const { dispatch } = useGame();
@@ -15,7 +16,7 @@ export function MenuScreen() {
   function handleNewGame(length: number) {
     if (hasSavedGame()) {
       setPendingLength(length);
-      setConfirmingResume(true);
+      transicion(() => setConfirmingResume(true));
     } else {
       dispatch({ type: 'GO_TO_INTRO', length });
     }

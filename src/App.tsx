@@ -17,6 +17,7 @@ import { MuteToggle } from './components/ui/MuteToggle';
 import { FullscreenToggle } from './components/ui/FullscreenToggle';
 import { OptionsModal } from './components/modals/OptionsModal';
 import { BackGuard } from './components/BackGuard';
+import { transicion } from './engine/transicion';
 
 function CurrentScreen() {
   const { state } = useGame();
@@ -68,7 +69,7 @@ export default function App() {
   if (showSplash) {
     return (
       <ErrorBoundary>
-        <SplashScreen onDone={() => setShowSplash(false)} />
+        <SplashScreen onDone={() => transicion(() => setShowSplash(false))} />
       </ErrorBoundary>
     );
   }
@@ -81,12 +82,12 @@ export default function App() {
             <Screens />
           </div>
           <div id="footer">
-            <FooterButtons onOpenOptions={() => setShowOptions(true)} />
+            <FooterButtons onOpenOptions={() => transicion(() => setShowOptions(true))} />
           </div>
           <AutosaveToast />
           <BackGuard />
           <TooltipBox />
-          {showOptions && <OptionsModal onClose={() => setShowOptions(false)} />}
+          {showOptions && <OptionsModal onClose={() => transicion(() => setShowOptions(false))} />}
         </div>
       </GameProvider>
     </ErrorBoundary>

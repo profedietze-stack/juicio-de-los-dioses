@@ -4,6 +4,7 @@ import type { PanKey, TribunalState, ViceKey } from '../../types';
 import { balanzas, sombraTotal, umbralCondena, type EstadoBalanza } from '../../engine/tribunal';
 import { VICE_KEYS } from '../../data/tribunal/parser';
 import { PANES, VICIOS } from '../../data/tribunalTextos';
+import { transicion } from '../../engine/transicion';
 
 interface HudTribunalProps {
   current: number;
@@ -210,7 +211,7 @@ export function HudTribunal({ current, total, tribunal, onExit }: HudTribunalPro
           <button
             type="button" className="tr-toggle" aria-expanded={abierto} aria-controls="tribunal"
             aria-label={abierto ? 'Ocultar el Tribunal' : 'Ver el Tribunal'}
-            onClick={() => setAbierto(a => !a)}
+            onClick={() => transicion(() => setAbierto(a => !a))}
           >
             <span className="tr-toggle-largo">{abierto ? 'Ocultar el Tribunal ▴' : 'Ver el Tribunal ▾'}</span>
             <span className="tr-toggle-corto" aria-hidden="true">⚖ {abierto ? '▴' : '▾'}</span>

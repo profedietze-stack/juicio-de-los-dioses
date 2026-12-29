@@ -13,6 +13,7 @@ import { ATENEO_LECTURA_MIN_MS } from '../../engine/engagement';
 import { filosofoDestacado, nombreCorto, opinionesDelAteneo } from '../../engine/ateneo';
 import { philosophers } from '../../data/philosophers';
 import { AteneoModal } from '../modals/AteneoModal';
+import { transicion } from '../../engine/transicion';
 import type { DilemmaOption } from '../../types';
 
 const STRICT_JUDGE_SECONDS = 20;
@@ -27,7 +28,7 @@ export function EventScreen() {
   const ateneoAbiertoEn = useRef(0);
   const cerrarAteneo = (leidos: string[]) => {
     if (Date.now() - ateneoAbiertoEn.current >= ATENEO_LECTURA_MIN_MS) dispatch({ type: 'ATENEO_VIEWED', leidos });
-    setShowAteneo(false);
+    transicion(() => setShowAteneo(false));
   };
 
   useEffect(() => {
@@ -111,7 +112,7 @@ export function EventScreen() {
               <button
                 type="button"
                 className={`ateneo-open-btn ${yaLeyo ? 'leido' : ''}`}
-                onClick={() => { snd('nav'); ateneoAbiertoEn.current = Date.now(); setShowAteneo(true); }}
+                onClick={() => { snd('nav'); ateneoAbiertoEn.current = Date.now(); transicion(() => setShowAteneo(true)); }}
               >
                 <img src={destacado.portrait} alt="" className="ateneo-aviso-retrato" />
                 <span className="ateneo-aviso-texto">

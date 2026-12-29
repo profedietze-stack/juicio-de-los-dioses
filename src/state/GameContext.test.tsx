@@ -445,3 +445,30 @@ describe('aviso «Partida guardada»', () => {
     expect(screen.getByTestId('toast').textContent).not.toBe('Partida guardada');
   });
 });
+
+describe('doble toque', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('un segundo toque no suma otra decision ni saltea un dilema', () => {
+    function Doble() {
+      const { state, dispatch } = useGame();
+      const option = state.sessionEvents[0]?.options[0];
+      return (
+        <>
+          <button onClick={() => dispatch({ type: 'BEGIN_GAME' })}>empezar</button>
+          <button onClick={() => option && dispatch({ type: 'CHOOSE', option })}>elegir</button>
+          <button onClick={() => dispatch({ type: 'ADVANCE_FROM_FEEDBACK' })}>seguir</button>
+          <div data-testid="estado">{state.decisions.length}/{state.current}</div>
+        </>
+      );
+    }
+    render(<GameProvider><Doble /></GameProvider>);
+    fireEvent.click(screen.getByText('empezar'));
+    fireEvent.click(screen.getByText('elegir'));
+    fireEvent.click(screen.getByText('elegir'));
+    expect(screen.getByTestId('estado').textContent).toBe('1/0');
+    fireEvent.click(screen.getByText('seguir'));
+    fireEvent.click(screen.getByText('seguir'));
+    expect(screen.getByTestId('estado').textContent).toBe('1/1');
+  });
+});

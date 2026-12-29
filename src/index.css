@@ -52,6 +52,10 @@ body::before{
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
 .fade-up{animation:fadeUp .55s cubic-bezier(.22,1,.36,1) both;}
 
+/* Fundido entre pantallas, modales y paneles (ver engine/transicion). La mezcla por defecto deja quieto lo que no cambia, como el pie. */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:cubic-bezier(.4,0,.2,1);}
+@media (prefers-reduced-motion:reduce){.fade-up,.option-enter,.feedback-panel{animation:none;}}
+
 /* MENU */
 .menu-screen{
   /* flex-shrink:0: si el contenido es mas alto que la ventana (celular acostado) la pantalla crece y #main desplaza; encogida, con overflow:hidden, cortaba el emblema y los botones sin forma de llegar */

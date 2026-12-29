@@ -132,6 +132,8 @@ async function elegir(page: Page, i = 0) {
 async function decidir(page: Page, i = 0) {
   await elegir(page, i);
   await page.locator('.fb-continue').tap();
+  // con el fundido el cambio se aplica un cuadro despues: esperar antes de tocar el guardado
+  await expect(page.locator('.fb-continue')).toHaveCount(0);
 }
 
 // Deja el guardado a un dilema de terminar: se juega uno de verdad (para que el guardado tenga la forma real)

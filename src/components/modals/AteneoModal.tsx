@@ -4,6 +4,7 @@ import { philosophers } from '../../data/philosophers';
 import { ateneoComments } from '../../data/ateneoComments';
 import { useModal } from './useModal';
 import { primeraFrase } from '../../engine/ateneo';
+import { transicion } from '../../engine/transicion';
 
 // Con mas de tres pensadores el modal pasa de un minuto de lectura: cada uno muestra su primera
 // frase y el resto se abre a pedido. Con tres o menos se lee todo de corrido.
@@ -23,7 +24,7 @@ export function AteneoModal({ dilemmaId, selection, onClose }: AteneoModalProps)
   const [abiertos, setAbiertos] = useState<string[]>([]);
   const cerrar = () => onClose(resumido ? abiertos : shown.map(p => p.id));
   const modalRef = useModal<HTMLDivElement>(cerrar);
-  const alternar = (id: string) => setAbiertos(a => (a.includes(id) ? a.filter(x => x !== id) : [...a, id]));
+  const alternar = (id: string) => transicion(() => setAbiertos(a => (a.includes(id) ? a.filter(x => x !== id) : [...a, id])));
 
   // En <body>: dentro de una pantalla con transform, `fixed` se corre con el scroll.
   return createPortal(
